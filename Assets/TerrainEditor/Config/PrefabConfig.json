@@ -1,0 +1,70 @@
+{
+    "prefabs": [
+        {
+            "prefabId": 1,
+            "name": "Grass_C",
+            "path": "Assets/GameResources/Grass/Grass_C.prefab",
+            "guid": "0acc1c97361c9174ab8c9e8da37a438e",
+            "offset": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            }
+        },
+        {
+            "prefabId": 2,
+            "name": "Square",
+            "path": "Assets/GameResources/Grass/Square.prefab",
+            "guid": "980187bb194ab314a8bfea46163ef1b3",
+            "offset": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            }
+        },
+        {
+            "prefabId": 3,
+            "name": "Grass_MR",
+            "path": "Assets/GameResources/Grass/Grass_MR.prefab",
+            "guid": "ad6b115edd63bc3408908e2a43b160fc",
+            "offset": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            }
+        },
+        {
+            "prefabId": 4,
+            "name": "Grass_ML",
+            "path": "Assets/GameResources/Grass/Grass_ML.prefab",
+            "guid": "c2500da8f74b1af489bfe34ff2ee03a1",
+            "offset": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            }
+        },
+        {
+            "prefabId": 5,
+            "name": "Grass_ICl",
+            "path": "Assets/GameResources/Grass/Grass_ICl.prefab",
+            "guid": "2c2497c6a4757aa498047329f089f59a",
+            "offset": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            }
+        },
+        {
+            "prefabId": 6,
+            "name": "Grass_ICR",
+            "path": "Assets/GameResources/Grass/Grass_ICR.prefab",
+            "guid": "4143f1bb962dc0b44bb884e3c6297a22",
+            "offset": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            }
+        }
+    ]
+}

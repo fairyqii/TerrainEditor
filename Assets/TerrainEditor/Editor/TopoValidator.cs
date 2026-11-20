@@ -1,0 +1,233 @@
+using System.Collections.Generic;
+using System.IO;
+using UnityEngine;
+
+namespace TerrainEditor.EditorTools
+{
+    public enum IssueLevel { Info, Warning, Error }
+
+    public class ValidationIssue
+    {
+        public IssueLevel level;
+        public string category;
+        public string message;
+        /// <summary>定位：资产ID / 拓扑ID / 规则下标 / 集合ID / PrefabID</summary>
+        public int assetId, topologyId, ruleIndex = -1, setId, prefabId;
+    }
+
+    /// <summary>数据安全检查</summary>
+    public static class TopoValidator
+    {
+        // ------------------------------------------------------------ 变体检查
+
+        /// <summary>检查变体是否合法：存在、不是自身、无循环。返回错误信息（null=合法）及警告。</summary>
+        public static string CheckVariant(TopoDatabase db, TopologyData topo, out string warning, out string chainText)
+        {
+            warning = null;
+            chainText = null;
+            if (topo == null || topo.variantId <= 0) return null;
+
+            var variant = db.GetAsset(topo.variantId);
+            if (variant == null) return $"变体ID {topo.variantId} 不在资产表中";
+
+            var owners = new List<AssetRow>();
+            db.AssetsUsingTopology(topo.topologyId, owners);
+            if (owners.Exists(a => a.id == topo.variantId)) return "变体不能是使用本拓扑的物体自身";
+            if (variant.topologyId == topo.topologyId) return "变体物体使用的也是本拓扑，会造成循环";
+
+            // 沿变体链检测循环
+            var chain = new List<string> { $"拓扑{topo.topologyId}" };
+            var visitedTopo = new HashSet<int> { topo.topologyId };
+            var visitedAsset = new HashSet<int>();
+            var cur = variant;
+            int guard = 0;
+            while (cur != null && guard++ < 64)
+            {
+                chain.Add($"{cur.id}{cur.name}");
+                if (!visitedAsset.Add(cur.id))
+                {
+                    chainText = string.Join(" → ", chain);
+                    return "变体链存在循环：" + chainText;
+                }
+                if (cur.topologyId <= 0) break;
+                if (!visitedTopo.Add(cur.topologyId))
+                {
+                    chainText = string.Join(" → ", chain);
+                    return "变体链回到了已访问的拓扑（循环）：" + chainText;
+                }
+                var t = db.GetTopology(cur.topologyId);
+                if (t == null || t.variantId <= 0) break;
+                cur = db.GetAsset(t.variantId);
+                if (cur == null)
+                {
+                    warning = $"变体链中的变体ID {t.variantId} 不存在";
+                    break;
+                }
+            }
+            chainText = string.Join(" → ", chain);
+
+            if (owners.Count > 0 && owners[0].type1 != variant.type1)
+                warning = $"变体的一级类型({TEDefine.Type1Name(variant.type1)})与本拓扑物体({TEDefine.Type1Name(owners[0].type1)})不同";
+            if (variant.topologyId <= 0 && string.IsNullOrEmpty(variant.modelPath))
+                warning = "变体物体既没有拓扑也没有模型路径，将不会输出任何内容";
+            return null;
+        }
+
+        // ------------------------------------------------------------ 规则检查
+
+        public static void CheckRule(TopoDatabase db, TopologyData topo, int ruleIndex, List<ValidationIssue> issues)
+        {
+            var rule = topo.rules[ruleIndex];
+            void Add(IssueLevel lv, string msg) => issues.Add(new ValidationIssue
+            {
+                level = lv, category = "规则", message = msg, topologyId = topo.topologyId, ruleIndex = ruleIndex,
+            });
+
+            var ts = new List<GridTransform>();
+            rule.GetEnabledTransforms(ts);
+            if (ts.Count == 0) Add(IssueLevel.Error, "没有勾选任何旋转/镜像角度，规则永远不会生效");
+            if (rule.forward.entries.Count == 0 && ts.Exists(t => !t.mirror)) Add(IssueLevel.Warning, "正向输出Prefab列表为空");
+            if (rule.AnyMirror && rule.mirror.entries.Count == 0)
+                Add(IssueLevel.Info, "镜像Prefab列表为空，将使用正向Prefab翻转代替");
+
+            void CheckEntries(OutputGroup g, string name)
+            {
+                foreach (var e in g.entries)
+                {
+                    var pe = db.GetPrefab(e.prefabId);
+                    if (pe == null) Add(IssueLevel.Error, $"{name}Prefab ID {e.prefabId} 未在Prefab配置中");
+                    else if (string.IsNullOrEmpty(pe.path) || !File.Exists(TEPaths.ToFull(pe.path)))
+                        Add(IssueLevel.Error, $"{name}Prefab {e.prefabId} 文件不存在：{pe.path}");
+                    if (g.random && e.weight <= 0) Add(IssueLevel.Warning, $"{name}Prefab {e.prefabId} 权重<=0，永远不会被随机到");
+                }
+            }
+            CheckEntries(rule.forward, "正向");
+            CheckEntries(rule.mirror, "镜像");
+
+            for (int i = 0; i < rule.cells.Count; i++)
+            {
+                var c = rule.cells[i];
+                if (!c.IsMatch) continue;
+                string cell = TopoGrid.CellName(i);
+                if (!c.HasValues) Add(IssueLevel.Warning, $"{cell}：“{(c.type == CellCondType.Is ? "是" : "不是")}”未填写任何值");
+                if (c.field == MatchField.Id)
+                {
+                    foreach (var v in c.values) if (db.GetAsset(v) == null) Add(IssueLevel.Warning, $"{cell}：ID {v} 不在资产表中");
+                    foreach (var s in c.sets) if (!db.SetExists(s)) Add(IssueLevel.Error, $"{cell}：集合 {s} 不存在");
+                }
+                else if (c.field == MatchField.Type1)
+                {
+                    foreach (var v in c.values) if (!TEDefine.IsValidType1(v)) Add(IssueLevel.Warning, $"{cell}：一级类型 {v} 不在1~4范围");
+                }
+            }
+
+            var dup = FindDuplicateTransforms(rule);
+            if (dup != null) Add(IssueLevel.Warning, dup);
+        }
+
+        /// <summary>检测启用的变换中判定条件完全相同的组合（会在同一格重复输出）</summary>
+        public static string FindDuplicateTransforms(TopoRule rule)
+        {
+            var ts = new List<GridTransform>();
+            rule.GetEnabledTransforms(ts);
+            if (ts.Count < 2) return null;
+            var keys = new Dictionary<string, GridTransform>();
+            var dups = new List<string>();
+            foreach (var t in ts)
+            {
+                var key = TransformedKey(rule, t);
+                if (keys.TryGetValue(key, out var other)) dups.Add($"{other.DisplayName}={t.DisplayName}");
+                else keys[key] = t;
+            }
+            return dups.Count > 0 ? "以下角度判定条件完全相同，命中时会在同一格重复输出：" + string.Join("，", dups) : null;
+        }
+
+        public static string TransformedKey(TopoRule rule, GridTransform t)
+        {
+            var arr = new string[TopoGrid.CellCount];
+            for (int i = 0; i < TopoGrid.CellCount; i++)
+            {
+                int j = TopoGrid.Index(t.Apply(TopoGrid.Offset(i)));
+                arr[j] = rule.cells[i].Key();
+            }
+            return string.Join("/", arr);
+        }
+
+        // ------------------------------------------------------------ 全量检查
+
+        public static List<ValidationIssue> ValidateAll(TopoDatabase db)
+        {
+            var issues = new List<ValidationIssue>();
+
+            // 资产表
+            var ids = new HashSet<int>();
+            foreach (var r in db.assets.rows)
+            {
+                void Add(IssueLevel lv, string msg) => issues.Add(new ValidationIssue { level = lv, category = "资产表", message = $"[{r.id} {r.name}] {msg}", assetId = r.id });
+                if (r.id <= 0) Add(IssueLevel.Error, "ID 必须为正整数");
+                if (!ids.Add(r.id)) Add(IssueLevel.Error, "ID 重复");
+                if (string.IsNullOrEmpty(r.icon)) Add(IssueLevel.Error, "图标列不能为空");
+                else if (!File.Exists(TEPaths.ToFull(r.icon))) Add(IssueLevel.Error, $"图标文件不存在：{r.icon}");
+                if (!string.IsNullOrEmpty(r.modelPath) && !File.Exists(TEPaths.ToFull(r.modelPath))) Add(IssueLevel.Error, $"模型文件不存在：{r.modelPath}");
+                if (!TEDefine.IsValidType1(r.type1)) Add(IssueLevel.Error, $"一级类型 {r.type1} 无效（应为1~4）");
+                if (r.occupy.Count % 6 != 0) Add(IssueLevel.Error, $"占据空间数量({r.occupy.Count})不是6的倍数");
+                if (r.topologyId > 0 && db.GetTopology(r.topologyId) == null) Add(IssueLevel.Error, $"拓扑ID {r.topologyId} 不存在");
+                if (r.topologyId <= 0 && string.IsNullOrEmpty(r.modelPath)) Add(IssueLevel.Warning, "既没有拓扑ID也没有模型路径，绘制后不会显示");
+                if (r.type2 != 0)
+                {
+                    var t2 = db.assets.GetType2(r.type2);
+                    if (t2 == null) Add(IssueLevel.Warning, $"二级类型 {r.type2} 未在“二级类型”页签中定义");
+                    else if (t2.type1 != r.type1) Add(IssueLevel.Warning, $"二级类型 {r.type2} {t2.name} 属于一级类型 {TEDefine.Type1Name(t2.type1)}，与资产的一级类型 {TEDefine.Type1Name(r.type1)} 不一致");
+                }
+            }
+
+            // 二级类型页签
+            var t2Ids = new HashSet<int>();
+            foreach (var t in db.assets.type2Defs)
+            {
+                void Add(IssueLevel lv, string msg) => issues.Add(new ValidationIssue { level = lv, category = "二级类型", message = $"[{t.id} {t.name}] {msg}" });
+                if (!t2Ids.Add(t.id)) Add(IssueLevel.Error, "ID 重复");
+                if (t.id <= 0) Add(IssueLevel.Error, "ID 必须为正整数");
+                if (!TEDefine.IsValidType1(t.type1)) Add(IssueLevel.Error, $"所属一级类型 {t.type1} 无效（只能是 1~4）");
+                if (string.IsNullOrEmpty(t.name)) Add(IssueLevel.Warning, "名称为空");
+            }
+
+            // 拓扑
+            foreach (var t in db.topologies)
+            {
+                var err = CheckVariant(db, t, out var warn, out _);
+                if (err != null) issues.Add(new ValidationIssue { level = IssueLevel.Error, category = "变体", message = $"[拓扑{t.topologyId} {t.name}] {err}", topologyId = t.topologyId });
+                if (warn != null) issues.Add(new ValidationIssue { level = IssueLevel.Warning, category = "变体", message = $"[拓扑{t.topologyId} {t.name}] {warn}", topologyId = t.topologyId });
+                if (t.rules.Count == 0) issues.Add(new ValidationIssue { level = IssueLevel.Warning, category = "拓扑", message = $"[拓扑{t.topologyId} {t.name}] 没有任何规则", topologyId = t.topologyId });
+                var owners = new List<AssetRow>();
+                db.AssetsUsingTopology(t.topologyId, owners);
+                if (owners.Count == 0) issues.Add(new ValidationIssue { level = IssueLevel.Info, category = "拓扑", message = $"[拓扑{t.topologyId} {t.name}] 没有资产使用此拓扑", topologyId = t.topologyId });
+                var ruleIssues = new List<ValidationIssue>();
+                for (int i = 0; i < t.rules.Count; i++) CheckRule(db, t, i, ruleIssues);
+                foreach (var ri in ruleIssues) ri.message = $"[拓扑{t.topologyId} {t.name} / #{ri.ruleIndex + 1} {t.rules[ri.ruleIndex].name}] {ri.message}";
+                issues.AddRange(ruleIssues);
+            }
+
+            // 集合
+            var setIds = new HashSet<int>();
+            foreach (var c in db.collections.collections)
+            {
+                if (!setIds.Add(c.id)) issues.Add(new ValidationIssue { level = IssueLevel.Error, category = "集合", message = $"[集合{c.id} {c.name}] ID重复", setId = c.id });
+                foreach (var id in c.ids)
+                    if (db.GetAsset(id) == null) issues.Add(new ValidationIssue { level = IssueLevel.Warning, category = "集合", message = $"[集合{c.id} {c.name}] ID {id} 不在资产表中", setId = c.id });
+            }
+
+            // Prefab
+            var pids = new HashSet<int>();
+            foreach (var p in db.prefabs.prefabs)
+            {
+                if (!pids.Add(p.prefabId)) issues.Add(new ValidationIssue { level = IssueLevel.Error, category = "Prefab", message = $"[Prefab {p.prefabId}] ID重复", prefabId = p.prefabId });
+                if (string.IsNullOrEmpty(p.path) || !File.Exists(TEPaths.ToFull(p.path)))
+                    issues.Add(new ValidationIssue { level = IssueLevel.Error, category = "Prefab", message = $"[Prefab {p.prefabId} {p.name}] 文件不存在：{p.path}", prefabId = p.prefabId });
+            }
+
+            issues.Sort((a, b) => b.level.CompareTo(a.level));
+            return issues;
+        }
+    }
+}
