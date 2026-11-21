@@ -1,0 +1,19 @@
+{
+    "name": "ModularBuilding.Editor",
+    "rootNamespace": "ModularBuilding.EditorTools",
+    "references": [
+        "ModularBuilding.Runtime",
+        "TerrainEditor.Editor"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
