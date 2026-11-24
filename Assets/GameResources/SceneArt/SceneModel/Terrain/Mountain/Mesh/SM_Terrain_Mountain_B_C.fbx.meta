@@ -3,7 +3,12 @@ guid: 1ef69742bf71f7a43b30b7c1d852db6f
 ModelImporter:
   serializedVersion: 22200
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Terrain_Mountain_B
+    second: {fileID: 2100000, guid: 482c8300154ad784aa6b7e1cdeb03d23, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
