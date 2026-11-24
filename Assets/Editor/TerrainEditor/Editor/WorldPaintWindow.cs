@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEditor;
 using UnityEditor.SceneManagement;
+using UnityEditor.ShortcutManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
@@ -200,7 +201,10 @@ namespace TerrainEditor.EditorTools
                 m_Tool = nt;
                 SceneView.RepaintAll();
             }
-            GUILayout.Label("Shift + 左键：删除", TEGUI.SmallGray);
+            var sel = TEDB.DB.GetAsset(m_AssetId);
+            GUILayout.Label(sel != null && sel.ValidType1
+                ? $"Shift + 左键：删除（只删除{TEDefine.Type1Name(sel.type1)}，与当前资产同类型）"
+                : "Shift + 左键：删除（先选择资产，只删除与它同类型的物体）", TEGUI.SmallGray);
 
             // 层级
             EditorGUILayout.BeginHorizontal();
@@ -344,6 +348,32 @@ namespace TerrainEditor.EditorTools
 
         // ------------------------------------------------------------------ 快捷键
 
+        /// <summary>
+        /// R：绘制时旋转 +90°（Shift+R 为 -90°）。
+        /// Unity 自带的 R 是缩放工具（全局快捷键，会在场景事件之前处理），所以用快捷键系统注册一个
+        /// 作用于 Scene 视图的 R，优先级高于全局快捷键；不在绘制状态时切换到缩放工具，保持原有行为。
+        /// 可在 Edit → Shortcuts → 拓扑地形编辑器 中改键。
+        /// </summary>
+        [Shortcut("拓扑地形编辑器/绘制旋转", typeof(SceneView), KeyCode.R)]
+        static void RotateShortcut(ShortcutArguments args) => HandleRotateShortcut(1);
+
+        [Shortcut("拓扑地形编辑器/绘制反向旋转", typeof(SceneView), KeyCode.R, ShortcutModifiers.Shift)]
+        static void RotateBackShortcut(ShortcutArguments args) => HandleRotateShortcut(-1);
+
+        static void HandleRotateShortcut(int dir)
+        {
+            var windows = Resources.FindObjectsOfTypeAll<WorldPaintWindow>();
+            foreach (var w in windows)
+            {
+                if (!w.m_Painting || InPlayMode) continue;
+                w.SetRot(w.m_Rot + dir);
+                SceneView.lastActiveSceneView?.ShowNotification(new GUIContent($"旋转 {w.m_Rot * 90}°"), 0.4);
+                return;
+            }
+            // 没在绘制：保持 Unity 默认的 R = 缩放工具
+            if (dir > 0) Tools.current = Tool.Scale;
+        }
+
         void HandleWindowKeys()
         {
             var e = Event.current;
@@ -363,6 +393,11 @@ namespace TerrainEditor.EditorTools
                 case KeyCode.Alpha1: m_Tool = PaintTool.Brush; break;
                 case KeyCode.Alpha2: m_Tool = PaintTool.Box; break;
                 case KeyCode.Alpha3: m_Tool = PaintTool.Erase; break;
+                // 绘制编辑器窗口获得焦点时的 R（Scene 视图中由上面的快捷键处理）
+                case KeyCode.R:
+                    if (!m_Painting) return false;
+                    SetRot(m_Rot + (e.shift ? -1 : 1));
+                    break;
                 case KeyCode.PageUp: SetLayer(m_Layer + 1); break;
                 case KeyCode.PageDown: SetLayer(m_Layer - 1); break;
                 case KeyCode.Escape:
@@ -488,9 +523,15 @@ namespace TerrainEditor.EditorTools
 
             if (erase)
             {
-                // 删除格子中最上层的物体（家具 → 地毯 → 地砖 → 地形）
-                Undo.RecordObject(map, "删除");
-                foreach (var c in cells) map.Remove(map.GetTopmost(c), changed);
+                // 只删除与当前选中资产同类型（一级类型 = 同一槽位）的物体，避免误删地面等其它层级的物体
+                var asset = db.GetAsset(m_AssetId);
+                if (asset == null || !asset.ValidType1)
+                {
+                    SceneView.lastActiveSceneView?.ShowNotification(new GUIContent("请先选择资产：删除只会删掉与它同类型的物体"));
+                    return;
+                }
+                Undo.RecordObject(map, $"删除{TEDefine.Type1Name(asset.type1)}");
+                foreach (var c in cells) map.Remove(map.GetOwner(c, asset.Slot), changed);
             }
             else
             {
@@ -617,8 +658,27 @@ namespace TerrainEditor.EditorTools
                 Handles.DrawSolidRectangleWithOutline(verts, new Color(col.r, col.g, col.b, 0.18f), col);
             }
 
-            // 占据空间：把占据的格子合并成一个整体框（一个格子按 m×n 拉伸），冲突时变红
             var asset = db.GetAsset(m_AssetId);
+
+            // 删除：红框标出将被删除的同类型物体（整个占据范围）
+            if (erase && asset != null && asset.ValidType1 && map != null)
+            {
+                map.EnsureCache(db);
+                var targets = new HashSet<PlacedObject>();
+                foreach (var c in cells)
+                {
+                    var o = map.GetOwner(c, asset.Slot);
+                    if (o != null) targets.Add(o);
+                    if (targets.Count >= 200) break;
+                }
+                foreach (var o in targets)
+                {
+                    var oc = map.GetOccupiedCells(o);
+                    DrawCellsBox(oc != null && oc.Count > 0 ? oc : new List<Vector3Int> { o.Cell }, CellPos, cs, lh, new Color(1f, 0.25f, 0.25f, 1f), true);
+                }
+            }
+
+            // 占据空间：把占据的格子合并成一个整体框（一个格子按 m×n 拉伸），冲突时变红
             if (asset != null && !erase && !m_Dragging)
             {
                 bool ok = map == null || map.CanPlace(db, m_HoverCell, asset, m_Rot, s_Conflicts);
@@ -681,9 +741,10 @@ namespace TerrainEditor.EditorTools
         {
             Handles.BeginGUI();
             var a = db.GetAsset(m_AssetId);
-            string line1 = $"<b>{s_ToolNames[(int)m_Tool]}</b>   层 <b>{m_Layer}</b>   旋转 {m_Rot * 90}°   资产：{(a != null ? $"{a.id} {a.name}" : "未选择")}";
+            string line1 = $"<b>{s_ToolNames[(int)m_Tool]}</b>   层 <b>{m_Layer}</b>   旋转 {m_Rot * 90}°   资产：{(a != null ? $"{a.id} {a.name}" : "未选择")}" +
+                           (a != null && a.ValidType1 ? $"   删除对象：{TEDefine.Type1Name(a.type1)}" : "");
             string line2 = m_HasHover ? $"格子 ({m_HoverCell.x}, 层{m_HoverCell.y}, {m_HoverCell.z})" : "";
-            string hint = "左键绘制 · Shift+左键删除 · Ctrl+滚轮换层 · Shift+滚轮旋转 · Esc退出";
+            string hint = "左键绘制 · Shift+左键删除同类型 · Ctrl+滚轮换层 · R/Shift+滚轮旋转 · Esc退出";
             var style = new GUIStyle(EditorStyles.helpBox) { richText = true, fontSize = 11 };
             string text = line1 + (line2.Length > 0 ? "\n" + line2 : "") + (m_HoverInfo.Length > 0 ? "\n" + m_HoverInfo : "") + "\n" + TEGUI.Colored(hint, Color.gray);
             var content = new GUIContent(text);

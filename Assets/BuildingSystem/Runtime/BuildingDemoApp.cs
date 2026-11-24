@@ -51,8 +51,12 @@ namespace ModularBuilding
 
             m_UI = new UIKit();
             var canvas = UIKit.CreateCanvas("BuildingUI");
-            m_Panel = m_UI.SidePanel((RectTransform)canvas.transform, 380, true);
-            var hint = m_UI.Label((RectTransform)canvas.transform,
+            m_CanvasRoot = (RectTransform)canvas.transform;
+            m_MainUI = new GameObject("MainUI", typeof(RectTransform)).GetComponent<RectTransform>();
+            m_MainUI.SetParent(m_CanvasRoot, false);
+            UIKit.Anchor(m_MainUI, 0, 0, 1, 1);
+            m_Panel = m_UI.SidePanel(m_MainUI, 380, true);
+            var hint = m_UI.Label(m_MainUI,
                 "左键/右键拖动空白处：旋转    滚轮：缩放    中键拖动：平移    点击组件：选中    按住组件拖动：移动    Delete：删除选中", 14, UIKit.TextColor);
             var hrt = hint.rectTransform;
             hrt.anchorMin = hrt.anchorMax = new Vector2(1, 0);
@@ -65,6 +69,7 @@ namespace ModularBuilding
 
         void Update()
         {
+            if (m_Painting) return; // 广告牌绘制界面打开时，建筑界面不响应操作
             if (m_Dragging) UpdateDrag();
             if (Selected != null && !m_Dragging && (Input.GetKeyDown(KeyCode.Delete) || Input.GetKeyDown(KeyCode.Backspace)) && !InputFocused())
                 DeleteSelected();
@@ -84,6 +89,7 @@ namespace ModularBuilding
 
         void LateUpdate()
         {
+            if (m_Painting) return;
             if (m_UIDirty)
             {
                 m_UIDirty = false;
@@ -406,6 +412,41 @@ namespace ModularBuilding
             lr.SetPosition(3, e.Point(u0, v1) + off);
         }
 
+        // ================================================================== 广告牌绘制
+
+        RectTransform m_CanvasRoot, m_MainUI;
+        bool m_Painting;
+
+        /// <summary>进入广告牌绘制：隐藏建筑界面，打开绘制界面；保存时写回组件数据</summary>
+        void OpenBillboardPaint(PlacedItem it)
+        {
+            var a = m_Cfg.Get(it.assetId);
+            var go = m_Gen.ItemObject(it.uid);
+            var screen = m_Gen.ItemScreen(it.uid);
+            if (a == null || go == null || screen == null) return;
+
+            m_Painting = true;
+            m_MainUI.gameObject.SetActive(false);
+            m_ItemLine.positionCount = 0;
+            m_WallLine.positionCount = 0;
+            m_Cam.enabled = false;
+            int uid = it.uid;
+            Pixel.BillboardPaintScreen.Open(m_UI, m_CanvasRoot, go.transform, screen, it.art,
+                BuildingStyles.ScreenSize(a),
+                art =>
+                {
+                    var item = Info.FindItem(uid);
+                    if (item != null) item.art = art;
+                },
+                () =>
+                {
+                    m_Painting = false;
+                    m_MainUI.gameObject.SetActive(true);
+                    m_Cam.enabled = true;
+                    m_UIDirty = true;
+                });
+        }
+
         // ================================================================== 组件
 
         /// <summary>一楼最朝向镜头的墙面（新组件默认放在这里）</summary>
@@ -462,6 +503,38 @@ namespace ModularBuilding
             Apply(() => Info.items.Add(it), true);
             m_SelItem = it.uid;
             SetStatus($"已添加{a.name}，按住它拖动即可移动");
+        }
+
+        void AddBillboard()
+        {
+            var a = m_Cfg.OfType(BuildingAssetType.Decoration).Find(BuildingStyles.IsBillboard);
+            if (a == null)
+            {
+                SetStatus("配置表中没有广告牌资产（装饰物 样式=3）", true);
+                return;
+            }
+            var it = new PlacedItem { uid = Info.nextUid, assetId = a.id, floor = Info.floors - 1, edge = FrontEdge(Info.floors - 1) };
+            var e = Layout.Edge(it.floor, it.edge);
+            it.v = a.param;
+            Layout.Clamp(it);
+            bool ok = Layout.FindSpotOnEdge(it, e.length / 2) || Layout.FindFreeSpot(it);
+            for (int f = 0; !ok && f < Info.floors; f++)
+            {
+                it.floor = f;
+                it.edge = FrontEdge(f);
+                it.v = a.param;
+                Layout.Clamp(it);
+                ok = Layout.FindSpotOnEdge(it, Layout.Edge(f, it.edge).length / 2) || Layout.FindFreeSpot(it);
+            }
+            if (!ok)
+            {
+                SetStatus($"墙面上没有空间放置{a.name}", true);
+                return;
+            }
+            Info.nextUid++;
+            Apply(() => Info.items.Add(it), true);
+            m_SelItem = it.uid;
+            SetStatus($"已添加{a.name}，可在左侧换尺寸，点“绘制广告牌”开始绘制");
         }
 
         void DeleteSelected()

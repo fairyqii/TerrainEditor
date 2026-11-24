@@ -190,6 +190,7 @@ namespace ModularBuilding
             row = m_UI.Row(P);
             m_UI.Button(row, "橱窗", () => AddItem(BuildingAssetType.Showcase, 0));
             m_UI.Button(row, "装饰物", () => AddItem(BuildingAssetType.Decoration, 0));
+            m_UI.Button(row, "广告牌", AddBillboard);
             m_UI.Label(P, "添加后放在面向镜头的墙面上（放不下时自动换到另一层）；按住组件拖动可移到任意墙面、一二楼之间随意移动", 12, UIKit.SubTextColor);
         }
 
@@ -253,6 +254,13 @@ namespace ModularBuilding
             }
 
             m_UI.Label(P, $"占据空间 {a.sizeM} × {a.sizeN} m    水平位置 = 组件中心到墙面起点的距离", 12, UIKit.SubTextColor);
+            if (BuildingStyles.IsBillboard(a))
+            {
+                var px = Pixel.PixelArt.ForScreen(BuildingStyles.ScreenSize(a));
+                var prow = m_UI.Row(P, 36);
+                m_UI.Button(prow, "绘制广告牌", () => OpenBillboardPaint(it), -1, UIKit.Accent);
+                m_UI.Label(P, $"屏幕 {px.width}×{px.height} 像素" + (it.art != null ? $"，{it.art.frames.Count} 帧" : "，未绘制"), 12, UIKit.SubTextColor);
+            }
             row = m_UI.Row(P);
             m_UI.Button(row, "删除 (Delete)", DeleteSelected, -1, new Color(0.95f, 0.6f, 0.55f));
             m_UI.Button(row, "取消选中 (Esc)", () => { m_SelItem = 0; m_UIDirty = true; });

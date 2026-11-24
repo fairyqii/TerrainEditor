@@ -171,6 +171,7 @@ namespace TerrainEditor.EditorTools
                 if (!string.IsNullOrEmpty(r.modelPath) && !File.Exists(TEPaths.ToFull(r.modelPath))) Add(IssueLevel.Error, $"模型文件不存在：{r.modelPath}");
                 if (!TEDefine.IsValidType1(r.type1)) Add(IssueLevel.Error, $"一级类型 {r.type1} 无效（应为1~4）");
                 if (r.occupy.Count % 6 != 0) Add(IssueLevel.Error, $"占据空间数量({r.occupy.Count})不是6的倍数");
+                if (r.stack < 1) Add(IssueLevel.Error, $"物品堆叠 {r.stack} 无效（至少为 1）");
                 if (r.topologyId > 0 && db.GetTopology(r.topologyId) == null) Add(IssueLevel.Error, $"拓扑ID {r.topologyId} 不存在");
                 if (r.topologyId <= 0 && string.IsNullOrEmpty(r.modelPath)) Add(IssueLevel.Warning, "既没有拓扑ID也没有模型路径，绘制后不会显示");
                 if (r.type2 != 0)

@@ -24,6 +24,7 @@ namespace AssetConfigTools
             public string name = "";
             public int type1 = DefaultType1;
             public int type2 = DefaultType2;
+            public int stack = AssetRow.DefaultStack;
             public bool hasOccupy;
             public Vector3 center;
             public Vector3 size;
@@ -41,7 +42,7 @@ namespace AssetConfigTools
         bool m_MessageError;
 
         static readonly string[] s_ViewNames = { "正面", "顶视图", "斜视图" };
-        static readonly float[] W = { 48, 84, 150, 96, 130, 230, 0, 0, 26 };
+        static readonly float[] W = { 48, 84, 150, 96, 130, 72, 230, 0, 0, 26 };
 
         // ================================================================== 打开
 
@@ -183,6 +184,7 @@ namespace AssetConfigTools
             else if (m_Rows.Count(x => x.id == r.id) > 1) errors.Add($"ID {r.id} 重复");
             if (string.IsNullOrEmpty(r.iconPath)) errors.Add($"未找到图标 Icon_{r.prefab.name}");
             if (!TEDefine.IsValidType1(r.type1)) errors.Add("一级类型无效");
+            if (r.stack < 1) errors.Add("物品堆叠至少为 1");
             if (r.type2 != 0 && table.GetType2(r.type2) == null) warnings.Add($"二级类型 {r.type2} 未定义");
             if (!r.hasOccupy) warnings.Add("模型没有网格，占据空间为空（默认 1 格）");
             var path = AssetDatabase.GetAssetPath(r.prefab);
@@ -222,6 +224,7 @@ namespace AssetConfigTools
                     topologyId = 0,
                     type1 = r.type1,
                     type2 = r.type2,
+                    stack = r.stack,
                 };
                 if (r.hasOccupy) OccupyUtil.Write(new List<OccupyBox> { new OccupyBox { center = r.center, size = r.size } }, a.occupy);
                 for (int i = 0; i < table.extraName.Count; i++) a.extra.Add("");
@@ -315,7 +318,7 @@ namespace AssetConfigTools
             var r = GUILayoutUtility.GetRect(10, 20, GUILayout.ExpandWidth(true));
             EditorGUI.DrawRect(r, new Color(0, 0, 0, 0.18f));
             float flex = Flex(position.width);
-            string[] titles = { "图标", "ID", "名称", "一级类型", "二级类型", "占据空间（米）", "模型路径", "图标路径", "" };
+            string[] titles = { "图标", "ID", "名称", "一级类型", "二级类型", "物品堆叠", "占据空间（米）", "模型路径", "图标路径", "" };
             float x = r.x + 6;
             for (int i = 0; i < titles.Length; i++)
             {
@@ -392,8 +395,11 @@ namespace AssetConfigTools
                 row.type2 = EditorGUILayout.IntPopup(row.type2, names.ToArray(), values.ToArray());
             }, row.type2 != 0 && table.GetType2(row.type2) == null);
 
+            // 物品堆叠
+            Cell(5, () => row.stack = EditorGUILayout.IntField(row.stack), row.stack < 1);
+
             // 占据空间
-            Cell(5, () =>
+            Cell(6, () =>
             {
                 float lw = EditorGUIUtility.labelWidth;
                 EditorGUIUtility.labelWidth = 30;
@@ -409,7 +415,7 @@ namespace AssetConfigTools
             }, false);
 
             // 模型路径（只读）
-            Cell(6, () =>
+            Cell(7, () =>
             {
                 var path = row.prefab != null ? AssetDatabase.GetAssetPath(row.prefab) : "Prefab 丢失";
                 EditorGUILayout.SelectableLabel(path, EditorStyles.miniLabel, GUILayout.Height(16));
@@ -417,7 +423,7 @@ namespace AssetConfigTools
             }, row.prefab == null, flex);
 
             // 图标路径（只读）+ 拍屏
-            Cell(7, () =>
+            Cell(8, () =>
             {
                 if (string.IsNullOrEmpty(row.iconPath))
                     GUILayout.Label($"未找到 Icon_{(row.prefab != null ? row.prefab.name : "")}", new GUIStyle(EditorStyles.miniLabel) { normal = { textColor = new Color(1f, 0.45f, 0.4f) } });
@@ -442,7 +448,7 @@ namespace AssetConfigTools
 
             // 删除
             bool removed = false;
-            EditorGUILayout.BeginVertical(GUILayout.Width(W[8]));
+            EditorGUILayout.BeginVertical(GUILayout.Width(W[9]));
             GUILayout.Space(4);
             if (GUILayout.Button(new GUIContent("×", "从列表移除"), EditorStyles.miniButton, GUILayout.Width(22)))
             {

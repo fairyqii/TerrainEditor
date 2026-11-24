@@ -47,9 +47,60 @@ namespace ModularBuilding.EditorTools
                 AssetDatabase.ImportAsset(XlsxPath);
                 Debug.Log($"[建筑] 已生成默认配置表 {XlsxPath}");
             }
+            AddMissingDefaultRows();
             var json = Full(JsonPath);
             if (!File.Exists(json) || File.GetLastWriteTimeUtc(json) < File.GetLastWriteTimeUtc(Full(XlsxPath)))
                 Export(false);
+        }
+
+        /// <summary>
+        /// 版本升级时新增的默认资产（如广告牌）补进已有的配置表：只补表中没有的 ID，已有数据不动；
+        /// 每个版本只补一次（之后策划删掉也不会再加回来）。
+        /// </summary>
+        static void AddMissingDefaultRows()
+        {
+            const int version = 1; // 1：广告牌 900004~900007
+            string key = "BuildingConfig.DefaultRowsVersion." + Application.dataPath;
+            if (EditorPrefs.GetInt(key, 0) >= version) return;
+            try
+            {
+                var book = XlsxUtil.Read(Full(XlsxPath));
+                if (!book.TryGetValue(BuildingConfig.SheetAssets, out var rows) || rows.Count < 3) return;
+                var cols = Columns(rows[1]);
+                var ids = new HashSet<int>();
+                for (int r = 3; r < rows.Count; r++)
+                    if (int.TryParse(Cell(rows[r], cols, "id"), out int id)) ids.Add(id);
+
+                var added = new List<string>();
+                foreach (var a in BuildingConfig.DefaultData().assets)
+                {
+                    if (a.Type != BuildingAssetType.Decoration || a.style != 3 || ids.Contains(a.id)) continue;
+                    var values = new Dictionary<string, string>
+                    {
+                        ["id"] = a.id.ToString(), ["name"] = a.name, ["type"] = a.type.ToString(), ["sizeM"] = F(a.sizeM), ["sizeN"] = F(a.sizeN),
+                        ["isDefault"] = a.isDefault.ToString(), ["style"] = a.style.ToString(), ["color"] = a.color, ["param"] = F(a.param), ["modelPath"] = a.modelPath ?? "",
+                    };
+                    int width = rows[1].Count;
+                    var line = new List<string>(new string[width]);
+                    for (int c = 0; c < width; c++) line[c] = "";
+                    foreach (var kv in values)
+                        if (cols.TryGetValue(kv.Key, out int c)) line[c] = kv.Value;
+                    rows.Add(line);
+                    added.Add($"{a.id} {a.name}");
+                }
+                if (added.Count > 0)
+                {
+                    XlsxUtil.Write(Full(XlsxPath), new[] { new XlsxUtil.SheetData { name = BuildingConfig.SheetAssets, rows = rows, widths = AssetWidth } });
+                    AssetDatabase.ImportAsset(XlsxPath);
+                    Debug.Log($"[建筑] 配置表已补充新增的默认资产：{string.Join("、", added)}");
+                }
+                EditorPrefs.SetInt(key, version);
+            }
+            catch (IOException e)
+            {
+                // 表格被 Excel/WPS 打开：下次启动再补
+                Debug.LogWarning($"[建筑] 补充默认资产失败（配置表可能被打开）：{e.Message}");
+            }
         }
 
         // ------------------------------------------------------------------ 菜单

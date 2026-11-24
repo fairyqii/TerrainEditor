@@ -28,8 +28,15 @@ namespace ModularBuilding
         public float u;
         /// <summary>底边离本层地面的高度</summary>
         public float v;
+        /// <summary>广告牌 LED 屏幕的绘制内容（其它组件为空）</summary>
+        public Pixel.PixelArt art;
 
-        public PlacedItem Clone() => (PlacedItem)MemberwiseClone();
+        public PlacedItem Clone()
+        {
+            var c = (PlacedItem)MemberwiseClone();
+            c.art = art?.Clone();
+            return c;
+        }
     }
 
     /// <summary>建筑基本信息 + 玩家的修改（完整描述一栋建筑，可序列化）</summary>

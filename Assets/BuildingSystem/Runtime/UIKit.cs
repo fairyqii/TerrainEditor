@@ -120,6 +120,8 @@ namespace ModularBuilding
             hl.childForceExpandWidth = false;
             hl.childForceExpandHeight = true;
             Size(go, height);
+            // childForceExpandHeight 会让这一行对父级报告“可伸展”，在竖向面板中被拉高；固定为不伸展
+            go.GetComponent<LayoutElement>().flexibleHeight = 0;
             return (RectTransform)go.transform;
         }
 
@@ -295,6 +297,58 @@ namespace ModularBuilding
             Size(go, h);
             return (RectTransform)go.transform;
         }
+
+        /// <summary>文本输入框：回车或失去焦点时提交</summary>
+        public InputField TextField(RectTransform parent, string value, Action<string> onSubmit, float width = -1)
+        {
+            var go = DefaultControls.CreateInputField(m_Res);
+            var f = Add<InputField>(go, parent);
+            Fonts(go);
+            f.textComponent.fontSize = 14;
+            if (f.placeholder is Text ph) ph.text = "";
+            f.SetTextWithoutNotify(value);
+            f.onEndEdit.AddListener(s => onSubmit(s));
+            Size(go, RowH - 2, width >= 0 ? width : 60, width >= 0 ? 0 : 1);
+            return f;
+        }
+
+        /// <summary>纯色块按钮（色盘格子）</summary>
+        public Button Swatch(RectTransform parent, Color color, float size, UnityAction onClick)
+        {
+            var go = new GameObject("Swatch", typeof(RectTransform), typeof(Image), typeof(Button));
+            go.transform.SetParent(parent, false);
+            go.GetComponent<Image>().color = color;
+            var b = go.GetComponent<Button>();
+            b.onClick.AddListener(onClick);
+            Size(go, size, size, 0);
+            return b;
+        }
+
+        /// <summary>空的容器面板，可选竖向/横向排列</summary>
+        public static RectTransform Panel(RectTransform parent, string name, Color bg, bool vertical, int padding = 8, float spacing = 6)
+        {
+            var go = new GameObject(name, typeof(RectTransform), typeof(Image));
+            go.transform.SetParent(parent, false);
+            go.GetComponent<Image>().color = bg;
+            HorizontalOrVerticalLayoutGroup g = vertical ? go.AddComponent<VerticalLayoutGroup>() : (HorizontalOrVerticalLayoutGroup)go.AddComponent<HorizontalLayoutGroup>();
+            g.padding = new RectOffset(padding, padding, padding, padding);
+            g.spacing = spacing;
+            g.childControlWidth = g.childControlHeight = true;
+            g.childForceExpandWidth = vertical;
+            g.childForceExpandHeight = !vertical;
+            g.childAlignment = vertical ? TextAnchor.UpperLeft : TextAnchor.MiddleLeft;
+            return (RectTransform)go.transform;
+        }
+
+        /// <summary>按锚点铺满父节点的指定区域（0~1）</summary>
+        public static void Anchor(RectTransform rt, float xMin, float yMin, float xMax, float yMax)
+        {
+            rt.anchorMin = new Vector2(xMin, yMin);
+            rt.anchorMax = new Vector2(xMax, yMax);
+            rt.offsetMin = rt.offsetMax = Vector2.zero;
+        }
+
+        public static void SetSize(Component c, float height, float width = -1, float flex = -1) => Size(c.gameObject, height, width, flex);
     }
 
     /// <summary>只处理鼠标移入/移出的组件</summary>

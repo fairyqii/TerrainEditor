@@ -22,6 +22,10 @@ namespace TerrainEditor
         public int type1 = 1;
         /// <summary>二级类型（如草地、水地形）</summary>
         public int type2;
+        /// <summary>物品堆叠上限（背包中一格最多叠放的数量）</summary>
+        public int stack = DefaultStack;
+
+        public const int DefaultStack = 99;
         /// <summary>表中未知列，原样保留</summary>
         public List<string> extra = new List<string>();
 
@@ -63,10 +67,10 @@ namespace TerrainEditor
         public const string SheetType1 = "一级类型";
         public const string SheetType2 = "二级类型";
 
-        public static readonly string[] ColDesc = { "ID", "名称", "图标", "模型路径", "占据空间", "拓扑ID", "一级类型", "二级类型" };
-        public static readonly string[] ColName = { "id", "name", "icon", "modelPath", "occupy", "topologyId", "type1", "type2" };
-        public static readonly string[] ColType = { "int", "string", "string", "string", "list<float>", "int", "enum", "enum" };
-        public static readonly float[] ColWidth = { 10, 14, 40, 46, 16, 9, 9, 9 };
+        public static readonly string[] ColDesc = { "ID", "名称", "图标", "模型路径", "占据空间", "拓扑ID", "一级类型", "二级类型", "物品堆叠" };
+        public static readonly string[] ColName = { "id", "name", "icon", "modelPath", "occupy", "topologyId", "type1", "type2", "stack" };
+        public static readonly string[] ColType = { "int", "string", "string", "string", "list<float>", "int", "enum", "enum", "int" };
+        public static readonly float[] ColWidth = { 10, 14, 40, 46, 16, 9, 9, 9, 9 };
 
         static readonly string[] T1Desc = { "一级类型ID", "名称", "说明" };
         static readonly string[] T1Name = { "id", "name", "desc" };
@@ -260,6 +264,8 @@ namespace TerrainEditor
                         topologyId = ParseInt(Cell(line, known, 5)),
                         type1 = ParseInt(Cell(line, known, 6), 1),
                         type2 = ParseInt(Cell(line, known, 7)),
+                        // 没有这一列（旧表）或单元格为空时为 99
+                        stack = ParseInt(Cell(line, known, 8), AssetRow.DefaultStack),
                     };
                     foreach (var c in extraCols) row.extra.Add(c < line.Count ? line[c] : "");
                     table.rows.Add(row);
@@ -346,6 +352,7 @@ namespace TerrainEditor
                     r.topologyId != 0 ? r.topologyId.ToString() : "",
                     r.type1.ToString(),
                     r.type2 != 0 ? r.type2.ToString() : "",
+                    r.stack.ToString(),
                 };
                 for (int i = 0; i < extraName.Count; i++) line.Add(i < r.extra.Count ? r.extra[i] : "");
                 data.Add(line);
@@ -504,6 +511,10 @@ namespace TerrainEditor
                 if (x1 < x0) x0 = x1 = Mathf.RoundToInt(c.x / cellSize);
                 if (z1 < z0) z0 = z1 = Mathf.RoundToInt(c.z / cellSize);
                 if (y1 < y0) y0 = y1 = Mathf.FloorToInt(c.y / layerHeight);
+                // 物体放在所在层的地面上：埋在地面以下的部分（下沉的路面、半埋的石头、房屋地基）不占据下一层，
+                // 否则这类物体会被算到下一层，在本层删不掉，还会挡住下一层的摆放
+                if (y0 < 0) y0 = 0;
+                if (y1 < y0) y1 = y0;
                 for (int x = x0; x <= x1; x++)
                 for (int y = y0; y <= y1; y++)
                 for (int z = z0; z <= z1; z++)

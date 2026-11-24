@@ -10,7 +10,16 @@ namespace ModularBuilding
     public static class BuildingStyles
     {
         // 子网格编号
-        public const int SubMain = 0, SubGlass = 1, SubDark = 2, SubMetal = 3;
+        public const int SubMain = 0, SubGlass = 1, SubDark = 2, SubMetal = 3, SubScreen = 4;
+
+        /// <summary>广告牌外框到屏幕的边距（米）</summary>
+        public const float BillboardBorder = 0.1f;
+
+        public static bool IsBillboard(BuildingAssetRow a) => a != null && a.Type == BuildingAssetType.Decoration && a.style == 3;
+
+        /// <summary>广告牌屏幕尺寸（米）</summary>
+        public static Vector2 ScreenSize(BuildingAssetRow a) =>
+            new Vector2(Mathf.Max(0.1f, a.sizeM - 2 * BillboardBorder), Mathf.Max(0.1f, a.sizeN - 2 * BillboardBorder));
 
         // ------------------------------------------------------------------ 拉伸组件
 
@@ -156,6 +165,26 @@ namespace ModularBuilding
                     k.Box(new Vector3(-w / 2 + 0.15f, h / 2, -0.02f), new Vector3(0.05f, h * 0.6f, 0.06f), SubMetal);
                     k.Box(new Vector3(w / 2 - 0.15f, h / 2, -0.02f), new Vector3(0.05f, h * 0.6f, 0.06f), SubMetal);
                     break;
+                case 3: // 广告牌：外框 + 背板 + 支架，屏幕为子网格 4（UV 0~1 覆盖整个屏幕）
+                {
+                    const float depth = 0.12f, standOff = 0.15f;
+                    float b = BillboardBorder, z = -standOff - depth / 2;
+                    // 外框四边
+                    k.Box(new Vector3(0, h - b / 2, z), new Vector3(w, b, depth), SubMain);
+                    k.Box(new Vector3(0, b / 2, z), new Vector3(w, b, depth), SubMain);
+                    k.Box(new Vector3(-w / 2 + b / 2, h / 2, z), new Vector3(b, h - 2 * b, depth), SubMain);
+                    k.Box(new Vector3(w / 2 - b / 2, h / 2, z), new Vector3(b, h - 2 * b, depth), SubMain);
+                    // 背板
+                    k.Box(new Vector3(0, h / 2, -standOff - 0.01f), new Vector3(w - 2 * b, h - 2 * b, 0.02f), SubDark);
+                    // 墙上支架
+                    k.Box(new Vector3(-w / 2 + 0.25f, h / 2, -standOff / 2), new Vector3(0.06f, h * 0.5f, standOff), SubMetal);
+                    k.Box(new Vector3(w / 2 - 0.25f, h / 2, -standOff / 2), new Vector3(0.06f, h * 0.5f, standOff), SubMetal);
+                    // 屏幕（朝外 -Z），略凹进外框。从墙外看时局部 +X 在观察者右手边 → u 从左(-X)到右(+X)
+                    float sz = -standOff - depth + 0.02f, sw = w - 2 * b, sh = h - 2 * b;
+                    k.Quad(new Vector3(-sw / 2, b, sz), new Vector3(sw / 2, b, sz), new Vector3(sw / 2, b + sh, sz), new Vector3(-sw / 2, b + sh, sz),
+                        Vector3.back, SubScreen, new[] { new Vector2(0, 0), new Vector2(1, 0), new Vector2(1, 1), new Vector2(0, 1) });
+                    break;
+                }
                 case 2: // 壁灯
                     k.Box(new Vector3(0, h * 0.3f, -0.02f), new Vector3(w * 0.5f, h * 0.5f, 0.04f), SubMetal);
                     k.Box(new Vector3(0, h * 0.35f, -0.12f), new Vector3(0.03f, 0.03f, 0.2f), SubMetal);
@@ -208,8 +237,16 @@ namespace ModularBuilding
         public static Material[] ItemMaterials(BuildingAssetRow a)
         {
             var c = a.Color;
-            return new[] { Mat(c), Glass, Mat(c * 0.6f + new Color(0, 0, 0, 0.4f)), Metal };
+            var mats = new[] { Mat(c), Glass, Mat(c * 0.6f + new Color(0, 0, 0, 0.4f)), Metal };
+            if (!IsBillboard(a)) return mats;
+            s_EmptyScreen ??= Pixel.LedScreen.DefaultScreenMaterial(ScreenColor);
+            return new[] { mats[0], mats[1], mats[2], mats[3], s_EmptyScreen };
         }
+
+        static Material s_EmptyScreen;
+
+        /// <summary>LED 屏幕本身的颜色（像素画透明处显示的颜色）</summary>
+        public static readonly Color ScreenColor = new Color(0.035f, 0.035f, 0.04f, 1f);
 
         /// <summary>墙纸材质：按样式程序生成贴图（涂料 / 红砖 / 石材 / 木板）</summary>
         public static Material Wallpaper(BuildingAssetRow a)

@@ -37,6 +37,12 @@ namespace ModularBuilding
 
         public GameObject ItemObject(int uid) => m_Items.TryGetValue(uid, out var g) ? g : null;
 
+        public Pixel.LedScreen ItemScreen(int uid)
+        {
+            var go = ItemObject(uid);
+            return go != null ? go.GetComponent<Pixel.LedScreen>() : null;
+        }
+
         void OnDestroy() => ClearMeshes();
 
         void ClearMeshes()
@@ -439,6 +445,21 @@ namespace ModularBuilding
                 tag.edge = it.edge;
                 tag.uid = it.uid;
                 m_Items[it.uid] = go;
+
+                // 广告牌：LED 屏幕显示绘制内容（没有内容时为黑色屏幕）
+                if (BuildingStyles.IsBillboard(a))
+                {
+                    var led = go.AddComponent<Pixel.LedScreen>();
+                    led.screenSubMesh = BuildingStyles.SubScreen;
+                    led.screenColor = BuildingStyles.ScreenColor;
+                    if (it.art != null)
+                    {
+                        var px = Pixel.PixelArt.ForScreen(BuildingStyles.ScreenSize(a));
+                        it.art.Resize(px.width, px.height);
+                        it.art.Sanitize();
+                        led.SetArt(it.art);
+                    }
+                }
             }
         }
     }

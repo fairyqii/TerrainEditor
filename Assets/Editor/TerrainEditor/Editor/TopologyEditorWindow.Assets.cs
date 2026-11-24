@@ -21,10 +21,10 @@ namespace TerrainEditor.EditorTools
         Vector2 m_TypeScroll;
 
         static readonly string[] s_AssetSubTabs = { AssetTable.SheetMain, AssetTable.SheetType1, AssetTable.SheetType2 };
-        static readonly string[] s_ColDesc = { "", "ID", "名称", "一级类型", "二级类型", "拓扑ID", "图标", "模型路径", "占据空间", "" };
-        static readonly string[] s_ColName = { "", "id", "name", "type1", "type2", "topologyId", "icon", "modelPath", "occupy", "" };
-        static readonly string[] s_ColType = { "", "int", "string", "enum", "enum", "int", "string", "string", "list<float>", "" };
-        static readonly float[] s_ColW = { 48, 80, 120, 84, 120, 170, 200, 220, 160, 64 };
+        static readonly string[] s_ColDesc = { "", "ID", "名称", "一级类型", "二级类型", "拓扑ID", "图标", "模型路径", "占据空间", "物品堆叠", "" };
+        static readonly string[] s_ColName = { "", "id", "name", "type1", "type2", "topologyId", "icon", "modelPath", "occupy", "stack", "" };
+        static readonly string[] s_ColType = { "", "int", "string", "enum", "enum", "int", "string", "string", "list<float>", "int", "" };
+        static readonly float[] s_ColW = { 48, 80, 120, 84, 120, 170, 200, 220, 160, 72, 64 };
         static readonly int[] s_Type1Values = { 1, 2, 3, 4 };
 
         static string[] Type1Options => s_Type1Values.Select(t => $"{t} {TEDefine.Type1Name(t)}").ToArray();
@@ -300,7 +300,13 @@ namespace TerrainEditor.EditorTools
             GUI.Label(Col(8, y2, 16), CsvUtil.FormatFloatList(row.occupy), TEGUI.SmallGray);
             x += s_ColW[8];
 
-            // 9 操作
+            // 9 物品堆叠
+            var stackRect = Col(9, y1);
+            if (row.stack < 1) Bad(stackRect);
+            row.stack = EditorGUI.IntField(stackRect, row.stack);
+            x += s_ColW[9];
+
+            // 10 操作
             if (GUI.Button(new Rect(x, y1, 28, 18), new GUIContent("图", "根据模型生成图标"), EditorStyles.miniButtonLeft))
             {
                 var target = row;

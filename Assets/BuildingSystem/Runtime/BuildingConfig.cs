@@ -189,6 +189,11 @@ namespace ModularBuilding
             A(900001, "绿植", BuildingAssetType.Decoration, 0.7f, 1.1f, 1, 0, "#3C8D2F", 0);
             A(900002, "招牌", BuildingAssetType.Decoration, 1.8f, 0.6f, 0, 1, "#B22222", 2.3f);
             A(900003, "壁灯", BuildingAssetType.Decoration, 0.3f, 0.4f, 0, 2, "#F2C14E", 2.0f);
+            // 广告牌（style 3）：m×n 为外框尺寸，屏幕 = 外框四周各缩进 0.1 米；1 米 = 32 像素
+            A(900004, "小广告牌 1×1", BuildingAssetType.Decoration, 1.2f, 1.2f, 0, 3, "#2B2B2B", 1.8f);
+            A(900005, "横幅广告牌 2×1", BuildingAssetType.Decoration, 2.2f, 1.2f, 0, 3, "#2B2B2B", 1.8f);
+            A(900006, "大广告牌 3×2", BuildingAssetType.Decoration, 3.2f, 2.2f, 0, 3, "#2B2B2B", 1.2f);
+            A(900007, "竖幅广告牌 1×2", BuildingAssetType.Decoration, 1.2f, 2.2f, 0, 3, "#2B2B2B", 1.0f);
 
             A(1000001, "米白涂料", BuildingAssetType.Wallpaper, 1, 1, 1, 0, "#EFE6D2", 0);
             A(1000002, "红砖", BuildingAssetType.Wallpaper, 1, 1, 0, 1, "#B5523B", 0);
