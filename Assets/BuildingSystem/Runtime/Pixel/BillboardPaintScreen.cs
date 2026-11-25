@@ -212,9 +212,10 @@ namespace ModularBuilding.Pixel
                     m_StreetLight = go.AddComponent<Light>();
                     m_StreetLight.type = LightType.Point;
                     m_StreetLight.color = new Color(0.45f, 0.55f, 0.9f);
-                    m_StreetLight.intensity = 0.35f;
                     m_StreetLight.range = Mathf.Max(m_ScreenMeters.x, m_ScreenMeters.y) * 4f + 4f;
-                    go.transform.position = m_Target.position - m_Target.forward * 3f + Vector3.up * 2f;
+                    var offset = -m_Target.forward * 3f + Vector3.up * 2f;
+                    go.transform.position = m_Target.position + offset;
+                    m_StreetLight.intensity = FillIntensity(0.35f, offset.sqrMagnitude, m_StreetLight.range);
                 }
             }
             else
@@ -234,6 +235,16 @@ namespace ModularBuilding.Pixel
                 if (m_StreetLight != null) Destroy(m_StreetLight.gameObject);
             }
             if (m_NightToggle != null) m_NightToggle.SetIsOnWithoutNotify(night);
+        }
+
+        /// <summary>
+        /// 点光源强度：intensity 是内置管线下的效果。URP 的点光源按距离平方衰减（内置管线按范围柔和衰减 1/(1+25·(d/r)²)），
+        /// 同样的强度在几米外会暗很多，这里按光源到屏幕的距离换算，使屏幕处的亮度与内置管线一致。
+        /// </summary>
+        static float FillIntensity(float intensity, float distSqr, float range)
+        {
+            if (UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline == null) return intensity;
+            return intensity * distSqr / (1f + 25f * distSqr / (range * range));
         }
 
         // ================================================================== 实时刷新

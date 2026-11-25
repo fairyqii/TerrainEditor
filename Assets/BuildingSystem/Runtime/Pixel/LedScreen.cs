@@ -44,7 +44,7 @@ namespace ModularBuilding.Pixel
                 if (shader == null)
                 {
                     Debug.LogError($"[LED] 找不到 Shader：{ShaderName}");
-                    shader = Shader.Find("Standard");
+                    shader = BuildingStyles.LitShader;
                 }
                 m_Mat = new Material(shader) { name = "LED Screen (Instance)" };
                 var r = GetComponent<Renderer>();
@@ -64,7 +64,7 @@ namespace ModularBuilding.Pixel
         public static Material DefaultScreenMaterial(Color screenColor)
         {
             var shader = Shader.Find(ShaderName);
-            var m = new Material(shader != null ? shader : Shader.Find("Standard")) { name = "LED Screen (Empty)" };
+            var m = new Material(shader != null ? shader : BuildingStyles.LitShader) { name = "LED Screen (Empty)" };
             m.SetColor("_ScreenColor", screenColor);
             m.SetFloat("_GlowMode", 0);
             return m;

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -283,7 +284,7 @@ namespace CaptureTools
         {
             var list = new List<(CaptureView, Texture2D, string)>();
             var scene = EditorSceneManager.NewPreviewScene();
-            float oldShadowDistance = QualitySettings.shadowDistance;
+            float oldShadowDistance = ShadowDistance;
             bool lightingOverridden = false;
             try
             {
@@ -332,8 +333,13 @@ namespace CaptureTools
                 lightingOverridden = Unsupported.SetOverrideLightingSettings(scene);
                 if (lightingOverridden)
                 {
+                    var ambient = new Color(0.36f, 0.38f, 0.42f);
                     RenderSettings.ambientMode = AmbientMode.Flat;
-                    RenderSettings.ambientLight = new Color(0.36f, 0.38f, 0.42f);
+                    RenderSettings.ambientLight = ambient;
+                    // URP 的环境光直接取自环境探针（球谐），预览场景中不会按 ambientLight 自动更新，这里同时设置
+                    var sh = new SphericalHarmonicsL2();
+                    sh.AddAmbientLight(QualitySettings.activeColorSpace == ColorSpace.Linear ? ambient.linear : ambient);
+                    RenderSettings.ambientProbe = sh;
                     RenderSettings.fog = false;
                 }
 
@@ -354,10 +360,37 @@ namespace CaptureTools
             finally
             {
                 if (lightingOverridden) Unsupported.RestoreOverrideLightingSettings();
-                QualitySettings.shadowDistance = oldShadowDistance;
+                ShadowDistance = oldShadowDistance;
                 EditorSceneManager.ClosePreviewScene(scene);
             }
             return list;
+        }
+
+        /// <summary>
+        /// 阴影距离：内置管线在 QualitySettings 中；URP 在管线资源上（QualitySettings.shadowDistance 不生效）。
+        /// 用反射访问管线资源的 shadowDistance，拍屏工具不依赖 URP 程序集。
+        /// </summary>
+        static float ShadowDistance
+        {
+            get
+            {
+                var p = PipelineShadowDistance(out var rp);
+                return p != null ? (float)p.GetValue(rp) : QualitySettings.shadowDistance;
+            }
+            set
+            {
+                var p = PipelineShadowDistance(out var rp);
+                if (p != null) p.SetValue(rp, value);
+                else QualitySettings.shadowDistance = value;
+            }
+        }
+
+        static PropertyInfo PipelineShadowDistance(out RenderPipelineAsset rp)
+        {
+            rp = GraphicsSettings.currentRenderPipeline;
+            if (rp == null) return null;
+            var p = rp.GetType().GetProperty("shadowDistance", BindingFlags.Public | BindingFlags.Instance);
+            return p != null && p.PropertyType == typeof(float) && p.CanRead && p.CanWrite ? p : null;
         }
 
         /// <summary>
@@ -436,7 +469,7 @@ namespace CaptureTools
             cam.farClipPlane = dist * 2 + depth;
             cam.aspect = pw / (float)ph;
             // 大物体也要有阴影：临时放大阴影距离（拍完恢复）
-            QualitySettings.shadowDistance = Mathf.Max(QualitySettings.shadowDistance, cam.farClipPlane + 10f);
+            ShadowDistance = Mathf.Max(ShadowDistance, cam.farClipPlane + 10f);
 
             var desc = new RenderTextureDescriptor(pw, ph, RenderTextureFormat.ARGB32, 24) { msaaSamples = 8, sRGB = true };
             var rt = RenderTexture.GetTemporary(desc);

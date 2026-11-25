@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace ModularBuilding
 {
@@ -216,14 +217,27 @@ namespace ModularBuilding
         static readonly Dictionary<int, Texture2D> s_Tex = new Dictionary<int, Texture2D>();
         static Shader s_Shader;
 
-        static Shader Shader => s_Shader ? s_Shader : (s_Shader = Shader.Find("Standard") ?? Shader.Find("Legacy Shaders/Diffuse"));
+        /// <summary>当前渲染管线的标准光照着色器：URP → Universal Render Pipeline/Lit，内置管线 → Standard</summary>
+        public static Shader LitShader => s_Shader ? s_Shader : (s_Shader = FindLitShader());
+
+        static Shader FindLitShader()
+        {
+            if (GraphicsSettings.currentRenderPipeline != null)
+            {
+                var urp = Shader.Find("Universal Render Pipeline/Lit");
+                if (urp != null) return urp;
+            }
+            return Shader.Find("Standard") ?? Shader.Find("Legacy Shaders/Diffuse");
+        }
 
         public static Material Mat(Color c, float smooth = 0.15f, Texture tex = null)
         {
             string key = $"{ColorUtility.ToHtmlStringRGBA(c)}_{smooth:F2}_{(tex ? tex.GetInstanceID() : 0)}";
             if (s_Mats.TryGetValue(key, out var m) && m) return m;
-            m = new Material(Shader) { color = c, name = key, mainTexture = tex };
-            if (m.HasProperty("_Glossiness")) m.SetFloat("_Glossiness", smooth);
+            // color / mainTexture 在 URP Lit 中对应 _BaseColor / _BaseMap
+            m = new Material(LitShader) { color = c, name = key, mainTexture = tex };
+            if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", smooth);  // URP
+            if (m.HasProperty("_Glossiness")) m.SetFloat("_Glossiness", smooth);  // 内置管线
             s_Mats[key] = m;
             return m;
         }
