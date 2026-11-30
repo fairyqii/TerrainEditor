@@ -99,6 +99,8 @@ namespace TerrainEditor.EditorTools
                     else if (string.IsNullOrEmpty(pe.path) || !File.Exists(TEPaths.ToFull(pe.path)))
                         Add(IssueLevel.Error, $"{name}Prefab {e.prefabId} 文件不存在：{pe.path}");
                     if (g.random && e.weight <= 0) Add(IssueLevel.Warning, $"{name}Prefab {e.prefabId} 权重<=0，永远不会被随机到");
+                    if (e.HasMaterial && TEDB.LoadMaterial(e.material) == null)
+                        Add(IssueLevel.Error, $"{name}Prefab {e.prefabId} 的材质不存在：{e.material}");
                 }
             }
             CheckEntries(rule.forward, "正向");
@@ -173,7 +175,11 @@ namespace TerrainEditor.EditorTools
                 if (r.occupy.Count % 6 != 0) Add(IssueLevel.Error, $"占据空间数量({r.occupy.Count})不是6的倍数");
                 if (r.stack < 1) Add(IssueLevel.Error, $"物品堆叠 {r.stack} 无效（至少为 1）");
                 if (r.topologyId > 0 && db.GetTopology(r.topologyId) == null) Add(IssueLevel.Error, $"拓扑ID {r.topologyId} 不存在");
-                if (r.topologyId <= 0 && string.IsNullOrEmpty(r.modelPath)) Add(IssueLevel.Warning, "既没有拓扑ID也没有模型路径，绘制后不会显示");
+                if (r.topologyId <= 0 && string.IsNullOrEmpty(r.modelPath) && !(r.IsTile && r.HasMaterial))
+                    Add(IssueLevel.Warning, "既没有拓扑ID也没有模型路径，绘制后不会显示");
+                if (r.HasMaterial && TEDB.LoadMaterial(r.material) == null) Add(IssueLevel.Error, $"材质不存在：{r.material}");
+                if (r.IsTile && !r.HasMaterial && string.IsNullOrEmpty(r.modelPath))
+                    Add(IssueLevel.Warning, "地砖既没有材质也没有模型：普通地砖请填材质，特殊地砖请填模型（方形，两个材质槽）");
                 if (r.type2 != 0)
                 {
                     var t2 = db.assets.GetType2(r.type2);

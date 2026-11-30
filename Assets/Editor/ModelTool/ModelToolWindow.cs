@@ -9,7 +9,7 @@ namespace ModelTools
 {
     /// <summary>
     /// 模型工具（Tools → 模型工具，或 Project 窗口右键）：
-    /// - 生成同名Prefab：选中 FBX，在指定文件夹生成同名 Prefab（默认「FBX 所在文件夹/Prefab/」，没有就新建）。
+    /// - 生成同名Prefab：选中 FBX，在指定文件夹生成同名 Prefab（默认「FBX 所在文件夹的上一级/Prefab/」，没有就新建）。
     /// - 批量赋予材质：选材质球，多选 Prefab / FBX，点应用。
     /// 两页共用 Project 窗口的当前选择（选中文件夹 = 其中所有 Prefab 和模型，含子文件夹）。
     /// </summary>

@@ -87,6 +87,7 @@ namespace TerrainEditor.EditorTools
             EditorSceneManager.activeSceneChangedInEditMode -= OnActiveSceneChanged;
             EditorApplication.playModeStateChanged -= OnPlayModeChanged;
             if (m_Painting) Tools.hidden = false;
+            RestoreUnityGrid();
             if (m_HideAbove)
             {
                 WorldBuilder.HideAboveLayer = int.MaxValue;
@@ -137,10 +138,36 @@ namespace TerrainEditor.EditorTools
             }
             // 绘制时隐藏移动/旋转手柄，避免误操作
             Tools.hidden = on;
+            // 绘制时隐藏 Unity 自带的场景网格：它的线穿过格子中心，和格子边界的 1×1 网格叠在一起会显示成 0.5 的网格
+            if (on) foreach (SceneView sv in SceneView.sceneViews) HideUnityGrid(sv);
+            else RestoreUnityGrid();
             if (!on) m_Dragging = false;
             m_Painting = on;
             SceneView.RepaintAll();
             Repaint();
+        }
+
+        /// <summary>被临时隐藏了 Unity 网格的场景视图（退出绘制时恢复）</summary>
+        static readonly HashSet<SceneView> s_HiddenGrid = new HashSet<SceneView>();
+        // 脚本重新编译后上面的集合会清空，用 SessionState 记住“有网格被隐藏过”，保证退出绘制时能恢复
+        const string HiddenGridKey = "TerrainEditor.HiddenUnityGrid";
+
+        static void HideUnityGrid(SceneView sv)
+        {
+            if (sv == null || !sv.showGrid) return;
+            sv.showGrid = false;
+            s_HiddenGrid.Add(sv);
+            SessionState.SetBool(HiddenGridKey, true);
+        }
+
+        static void RestoreUnityGrid()
+        {
+            if (s_HiddenGrid.Count == 0 && SessionState.GetBool(HiddenGridKey, false))
+                foreach (SceneView sv in SceneView.sceneViews) s_HiddenGrid.Add(sv);
+            foreach (var sv in s_HiddenGrid)
+                if (sv != null) sv.showGrid = true;
+            s_HiddenGrid.Clear();
+            SessionState.EraseBool(HiddenGridKey);
         }
 
         void SetLayer(int layer)
@@ -416,6 +443,7 @@ namespace TerrainEditor.EditorTools
         void OnSceneGUI(SceneView sv)
         {
             if (!m_Painting || InPlayMode) return;
+            HideUnityGrid(sv); // 绘制中新打开的场景视图也隐藏 Unity 网格
             var e = Event.current;
             var map = WorldBuilder.FindWorld();
             var db = TEDB.DB;
@@ -547,11 +575,33 @@ namespace TerrainEditor.EditorTools
                     return;
                 }
                 Undo.RecordObject(map, "绘制 " + asset.name);
-                foreach (var c in cells) map.Place(db, c, asset, m_Rot, false, changed);
+                int blocked = 0, noHit = 0;
+                foreach (var c in cells)
+                {
+                    // 地砖只能铺在输出了「地砖面」的地形上
+                    if (asset.IsTile && !TopologyResolver.CanLayTile(db, map, c))
+                    {
+                        blocked++;
+                        continue;
+                    }
+                    // 规则没有命中且变体为空：这一格不发生任何改变；没命中但有变体：直接放变体
+                    int id = TopologyResolver.PlaceableId(db, map, c, asset.id);
+                    if (id == 0)
+                    {
+                        noHit++;
+                        continue;
+                    }
+                    map.Place(db, c, db.GetAsset(id), m_Rot, false, changed);
+                }
+                if (blocked > 0)
+                    SceneView.lastActiveSceneView?.ShowNotification(new GUIContent($"{blocked} 格不能铺地砖：地形没有勾选「地砖面」的输出（如水地形）或没有地形"));
+                else if (noHit > 0)
+                    SceneView.lastActiveSceneView?.ShowNotification(new GUIContent($"{noHit} 格没有绘制：拓扑规则没有命中，且没有变体"));
             }
 
             if (changed.Count > 0)
             {
+                WorldBuilder.ApplyVariants(map, db, changed);
                 WorldBuilder.RefreshAround(map, changed);
                 m_LastHoverCell = new Vector3Int(int.MinValue, 0, 0);
             }
@@ -682,6 +732,13 @@ namespace TerrainEditor.EditorTools
             if (asset != null && !erase && !m_Dragging)
             {
                 bool ok = map == null || map.CanPlace(db, m_HoverCell, asset, m_Rot, s_Conflicts);
+                if (ok && map != null)
+                {
+                    map.EnsureCache(db);
+                    // 地砖：地形没有地砖面（如水）时不能铺；规则没有命中且没有变体：不能画。预览变红
+                    ok = (!asset.IsTile || TopologyResolver.CanLayTile(db, map, m_HoverCell)) &&
+                         TopologyResolver.PlaceableId(db, map, m_HoverCell, asset.id) != 0;
+                }
                 OccupyUtil.GetCells(asset.occupy, m_HoverCell, m_Rot, cs, lh, s_Cells);
                 var occCol = ok ? new Color(0.4f, 1f, 0.4f, 0.9f) : new Color(1f, 0.25f, 0.25f, 1f);
                 DrawCellsBox(s_Cells, CellPos, cs, lh, occCol, true);

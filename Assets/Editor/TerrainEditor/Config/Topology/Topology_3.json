@@ -1,0 +1,1176 @@
+{
+    "topologyId": 3,
+    "name": "地基",
+    "desc": "",
+    "variantId": 0,
+    "rules": [
+        {
+            "name": "Square",
+            "hidden": false,
+            "rotations": [
+                true,
+                false,
+                false,
+                false
+            ],
+            "mirrorRotations": [
+                false,
+                false,
+                false,
+                false
+            ],
+            "cells": [
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 1,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                }
+            ],
+            "forward": {
+                "random": false,
+                "entries": [
+                    {
+                        "prefabId": 2,
+                        "weight": 1.0,
+                        "material": "Assets/GameResources/SceneArt/SceneModel/Terrain/City/Material/M_Terrain_City_B.mat",
+                        "materialGuid": "0cfe502ae34727b438449bae4f03aa75",
+                        "useOffset": false,
+                        "offsetY": 0.0,
+                        "tileFace": true
+                    }
+                ]
+            },
+            "mirror": {
+                "random": false,
+                "entries": []
+            }
+        },
+        {
+            "name": "c_Side",
+            "hidden": false,
+            "rotations": [
+                true,
+                true,
+                true,
+                true
+            ],
+            "mirrorRotations": [
+                false,
+                false,
+                false,
+                false
+            ],
+            "cells": [
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 4,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": [
+                        3
+                    ]
+                },
+                {
+                    "type": 4,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": [
+                        3
+                    ]
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 4,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": [
+                        3
+                    ]
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                }
+            ],
+            "forward": {
+                "random": false,
+                "entries": [
+                    {
+                        "prefabId": 31,
+                        "weight": 1.0,
+                        "material": "",
+                        "materialGuid": "",
+                        "useOffset": false,
+                        "offsetY": 0.0,
+                        "tileFace": false
+                    }
+                ]
+            },
+            "mirror": {
+                "random": false,
+                "entries": []
+            }
+        },
+        {
+            "name": "MLR_Side",
+            "hidden": false,
+            "rotations": [
+                true,
+                true,
+                true,
+                true
+            ],
+            "mirrorRotations": [
+                true,
+                true,
+                true,
+                true
+            ],
+            "cells": [
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 4,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [
+                        200003
+                    ],
+                    "sets": []
+                },
+                {
+                    "type": 4,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": [
+                        3
+                    ]
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 3,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": [
+                        1
+                    ]
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                }
+            ],
+            "forward": {
+                "random": false,
+                "entries": [
+                    {
+                        "prefabId": 33,
+                        "weight": 1.0,
+                        "material": "",
+                        "materialGuid": "",
+                        "useOffset": false,
+                        "offsetY": 0.0,
+                        "tileFace": false
+                    }
+                ]
+            },
+            "mirror": {
+                "random": false,
+                "entries": [
+                    {
+                        "prefabId": 34,
+                        "weight": 1.0,
+                        "material": "",
+                        "materialGuid": "",
+                        "useOffset": false,
+                        "offsetY": 0.0,
+                        "tileFace": false
+                    }
+                ]
+            }
+        },
+        {
+            "name": "ICLR_Side",
+            "hidden": false,
+            "rotations": [
+                true,
+                true,
+                true,
+                true
+            ],
+            "mirrorRotations": [
+                false,
+                false,
+                false,
+                false
+            ],
+            "cells": [
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 3,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [
+                        200003
+                    ],
+                    "sets": []
+                },
+                {
+                    "type": 4,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": [
+                        3
+                    ]
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                }
+            ],
+            "forward": {
+                "random": false,
+                "entries": [
+                    {
+                        "prefabId": 32,
+                        "weight": 1.0,
+                        "material": "",
+                        "materialGuid": "",
+                        "useOffset": false,
+                        "offsetY": 0.0,
+                        "tileFace": false
+                    }
+                ]
+            },
+            "mirror": {
+                "random": false,
+                "entries": []
+            }
+        },
+        {
+            "name": "MLR_Side_withCity",
+            "hidden": false,
+            "rotations": [
+                true,
+                true,
+                true,
+                true
+            ],
+            "mirrorRotations": [
+                true,
+                true,
+                true,
+                true
+            ],
+            "cells": [
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 3,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [
+                        200001
+                    ],
+                    "sets": []
+                },
+                {
+                    "type": 4,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": [
+                        3
+                    ]
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 4,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [
+                        200001,
+                        200002
+                    ],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                }
+            ],
+            "forward": {
+                "random": false,
+                "entries": [
+                    {
+                        "prefabId": 33,
+                        "weight": 1.0,
+                        "material": "",
+                        "materialGuid": "",
+                        "useOffset": false,
+                        "offsetY": 0.0,
+                        "tileFace": false
+                    }
+                ]
+            },
+            "mirror": {
+                "random": false,
+                "entries": [
+                    {
+                        "prefabId": 34,
+                        "weight": 1.0,
+                        "material": "",
+                        "materialGuid": "",
+                        "useOffset": false,
+                        "offsetY": 0.0,
+                        "tileFace": false
+                    }
+                ]
+            }
+        }
+    ]
+}

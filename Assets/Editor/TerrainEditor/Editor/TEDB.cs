@@ -279,7 +279,18 @@ namespace TerrainEditor.EditorTools
             s_Saved[db.assets] = legacyCsv ? "" : assetsOnDisk;
             s_Saved[db.collections] = Serialize(db.collections);
             s_Saved[db.prefabs] = prefabFixed ? "" : Serialize(db.prefabs);
-            foreach (var t in db.topologies) s_Saved[t] = Serialize(t);
+            foreach (var t in db.topologies)
+            {
+                var onDisk = Serialize(t);
+                bool matFixed = false;
+                foreach (var r in t.rules)
+                {
+                    foreach (var e in r.forward.entries) matFixed |= FixEntryMaterial(e);
+                    foreach (var e in r.mirror.entries) matFixed |= FixEntryMaterial(e);
+                }
+                // 修复了材质路径：标记为未保存，保存时写回
+                s_Saved[t] = matFixed ? "" : onDisk;
+            }
             if (restoreStash) RestoreStash(db);
             db.MarkDirty();
 
@@ -713,6 +724,30 @@ namespace TerrainEditor.EditorTools
         }
 
         public static GameObject LoadPrefab(int prefabId) => LoadPrefab(DB.GetPrefab(prefabId)?.path);
+
+        public static Material LoadMaterial(string path)
+        {
+            return string.IsNullOrEmpty(path) ? null : AssetDatabase.LoadAssetAtPath<Material>(path);
+        }
+
+        /// <summary>设置输出条目的材质（null = 使用 Prefab 默认材质）</summary>
+        public static void SetEntryMaterial(OutputEntry e, Material mat)
+        {
+            var path = mat != null ? AssetDatabase.GetAssetPath(mat) : "";
+            e.material = path;
+            e.materialGuid = string.IsNullOrEmpty(path) ? "" : AssetDatabase.AssetPathToGUID(path);
+        }
+
+        /// <summary>材质路径失效时按 GUID 修复（材质被移动 / 改名），返回是否修改</summary>
+        public static bool FixEntryMaterial(OutputEntry e)
+        {
+            if (!e.HasMaterial || string.IsNullOrEmpty(e.materialGuid) || LoadMaterial(e.material) != null) return false;
+            var path = AssetDatabase.GUIDToAssetPath(e.materialGuid);
+            if (string.IsNullOrEmpty(path) || AssetDatabase.LoadAssetAtPath<Material>(path) == null) return false;
+            Debug.Log($"[拓扑编辑器] 输出材质路径已修复：{e.material} → {path}");
+            e.material = path;
+            return true;
+        }
 
         public static PrefabEntry FindPrefabEntry(GameObject prefab)
         {

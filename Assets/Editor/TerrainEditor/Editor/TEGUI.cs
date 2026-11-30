@@ -450,7 +450,7 @@ namespace TerrainEditor.EditorTools
             var db = TEDB.DB;
             var list = new List<PickerItem>();
             if (includeSelf)
-                list.Add(new PickerItem { id = CollectionsData.SelfSetId, label = "★ 自身ID（当前绘制物体）", search = "自身 self" });
+                list.Add(new PickerItem { id = CollectionsData.SelfSetId, label = "★ 自身ID（当前绘制物体；执行变体时为变体ID）", search = "自身 self 变体" });
             foreach (var c in db.collections.collections)
             {
                 var names = new List<string>();

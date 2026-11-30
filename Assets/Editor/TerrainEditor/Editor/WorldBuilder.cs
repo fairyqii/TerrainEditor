@@ -166,6 +166,53 @@ namespace TerrainEditor.EditorTools
             MarkDirty(map);
         }
 
+        /// <summary>
+        /// 变体：物体自身拓扑没有任何规则命中时，把这一格的物体直接换成变体链上第一个有规则命中的ID，
+        /// 并重新检查它周围的格子，直到没有变化；变体链上都没有命中 → 这一格不变。被换掉的格子会追加到 changedCells。
+        /// </summary>
+        public static void ApplyVariants(TopoWorldMap map, TopoDatabase db, List<Vector3Int> changedCells)
+        {
+            var queue = new Queue<Vector3Int>();
+            var queued = new HashSet<Vector3Int>();
+            var tried = new HashSet<(Vector3Int, int)>(); // 循环保护：同一格不会再换成已经换过的ID
+
+            void Enqueue(Vector3Int c)
+            {
+                if (queued.Add(c)) queue.Enqueue(c);
+            }
+
+            void EnqueueAround(Vector3Int c)
+            {
+                for (int dx = -1; dx <= 1; dx++)
+                for (int dy = -1; dy <= 1; dy++)
+                for (int dz = -1; dz <= 1; dz++)
+                    Enqueue(c + new Vector3Int(dx, dy, dz));
+            }
+
+            // 先检查绘制 / 删除的格子，再检查它们周围
+            foreach (var c in changedCells) Enqueue(c);
+            foreach (var c in changedCells) EnqueueAround(c);
+
+            while (queue.Count > 0)
+            {
+                var c = queue.Dequeue();
+                queued.Remove(c);
+                for (int s = 0; s < TEDefine.SlotCount; s++)
+                {
+                    var p = map.GetAnchor(c, s);
+                    if (p == null) continue;
+                    int id = TopologyResolver.PlaceableId(db, map, c, p.assetId);
+                    if (id == 0 || id == p.assetId) continue; // 不变
+                    var v = db.GetAsset(id);
+                    if (!tried.Add((c, v.id)) || !map.CanPlace(db, c, v, p.rot, null)) continue;
+                    int rot = p.rot;
+                    map.Remove(p, changedCells);
+                    map.Place(db, c, v, rot, false, changedCells);
+                    EnqueueAround(c);
+                }
+            }
+        }
+
         /// <summary>刷新全部物体；force=true 时销毁重建所有实例</summary>
         public static void RefreshAll(TopoWorldMap map, bool force)
         {
@@ -297,6 +344,7 @@ namespace TerrainEditor.EditorTools
                 t.localRotation = rot * prefab.transform.localRotation;
                 t.localScale = scale;
                 go.name = $"{prefab.name}_{key.cell.x}_{key.cell.y}_{key.cell.z}";
+                ApplyMaterials(go, o);
 
                 var inst = go.AddComponent<TopoInstance>();
                 inst.cell = key.cell;
@@ -315,6 +363,28 @@ namespace TerrainEditor.EditorTools
             return true;
         }
 
+        /// <summary>
+        /// 赋予材质（只改实例的 sharedMaterials，不创建材质副本）：
+        /// material = 所有材质槽；slotMaterials = 按槽位（特殊地砖），为空的槽保持 Prefab 默认材质
+        /// </summary>
+        static void ApplyMaterials(GameObject go, TopoOutput o)
+        {
+            var all = TEDB.LoadMaterial(o.material);
+            if (all == null && o.slotMaterials == null) return;
+            foreach (var r in go.GetComponentsInChildren<Renderer>(true))
+            {
+                if (!(r is MeshRenderer) && !(r is SkinnedMeshRenderer)) continue;
+                var mats = r.sharedMaterials;
+                for (int i = 0; i < mats.Length; i++)
+                {
+                    if (all != null) mats[i] = all;
+                    var slot = o.slotMaterials != null && i < o.slotMaterials.Length ? TEDB.LoadMaterial(o.slotMaterials[i]) : null;
+                    if (slot != null) mats[i] = slot;
+                }
+                r.sharedMaterials = mats;
+            }
+        }
+
         static string Signature(TopoDatabase db, PlacedObject p, List<TopoOutput> outputs)
         {
             var sb = new StringBuilder();
@@ -323,7 +393,9 @@ namespace TerrainEditor.EditorTools
             {
                 sb.Append('|').Append(o.prefabId).Append(',').Append(o.prefabPath)
                     .Append(',').Append(o.localPos.x.ToString("F3")).Append(',').Append(o.localPos.y.ToString("F3")).Append(',').Append(o.localPos.z.ToString("F3"))
-                    .Append(',').Append(o.rotY.ToString("F1")).Append(',').Append(o.flipX ? 1 : 0);
+                    .Append(',').Append(o.rotY.ToString("F1")).Append(',').Append(o.flipX ? 1 : 0)
+                    .Append(',').Append(o.material);
+                if (o.slotMaterials != null) sb.Append(',').Append(string.Join(";", o.slotMaterials));
                 if (o.prefabId > 0)
                 {
                     var pe = db.GetPrefab(o.prefabId);

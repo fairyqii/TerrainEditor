@@ -94,7 +94,7 @@ namespace TerrainEditor.EditorTools
                 GUILayout.Space(20);
                 EditorGUILayout.HelpBox("物体集合：把常用的多个ID打组并命名。\n在规则格子的“是 / 不是”中点击“+ 物体集合…”即可直接选择集合，" +
                                         "避免反复填写相同的ID列表。集合中的ID在资产表中索引。\n\n" +
-                                        "另有内置特殊集合“★自身ID”，代表当前正在绘制的物体ID。", MessageType.Info);
+                                        "另有内置特殊集合“★自身ID”，代表当前正在绘制的物体ID（执行变体的拓扑时代表变体ID）。", MessageType.Info);
             }
             else
             {

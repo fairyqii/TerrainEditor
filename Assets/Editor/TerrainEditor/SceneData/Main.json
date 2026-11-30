@@ -1,7 +1,7 @@
 {
     "version": 1,
     "sceneName": "Main",
-    "saveTime": "2026-11-24 16:32:33",
+    "saveTime": "2026-11-25 18:24:00",
     "cellSize": 1.0,
     "layerHeight": 1.5,
     "objects": [
@@ -171485,70 +171485,6 @@
             "assetId": 100001,
             "x": -71,
             "layer": 0,
-            "z": -8,
-            "slot": 0,
-            "position": {
-                "x": -71.0,
-                "y": 0.0,
-                "z": -8.0
-            },
-            "rotY": 0.0,
-            "flipX": false
-        },
-        {
-            "prefabId": 1,
-            "path": "Assets/GameResources/Grass/Grass_C.prefab",
-            "assetId": 100001,
-            "x": -71,
-            "layer": 0,
-            "z": -8,
-            "slot": 0,
-            "position": {
-                "x": -71.0,
-                "y": 0.0,
-                "z": -8.0
-            },
-            "rotY": 90.0,
-            "flipX": false
-        },
-        {
-            "prefabId": 3,
-            "path": "Assets/GameResources/Grass/Grass_MR.prefab",
-            "assetId": 100001,
-            "x": -71,
-            "layer": 0,
-            "z": -8,
-            "slot": 0,
-            "position": {
-                "x": -71.0,
-                "y": 0.0,
-                "z": -8.0
-            },
-            "rotY": 90.0,
-            "flipX": false
-        },
-        {
-            "prefabId": 4,
-            "path": "Assets/GameResources/Grass/Grass_ML.prefab",
-            "assetId": 100001,
-            "x": -71,
-            "layer": 0,
-            "z": -8,
-            "slot": 0,
-            "position": {
-                "x": -71.0,
-                "y": 0.0,
-                "z": -8.0
-            },
-            "rotY": 0.0,
-            "flipX": false
-        },
-        {
-            "prefabId": 2,
-            "path": "Assets/GameResources/Grass/Square.prefab",
-            "assetId": 100001,
-            "x": -71,
-            "layer": 0,
             "z": -7,
             "slot": 0,
             "position": {
@@ -179845,70 +179781,6 @@
                 "z": 121.0
             },
             "rotY": 0.0,
-            "flipX": false
-        },
-        {
-            "prefabId": 2,
-            "path": "Assets/GameResources/Grass/Square.prefab",
-            "assetId": 100001,
-            "x": -71,
-            "layer": 0,
-            "z": 122,
-            "slot": 0,
-            "position": {
-                "x": -71.0,
-                "y": 0.0,
-                "z": 122.0
-            },
-            "rotY": 0.0,
-            "flipX": false
-        },
-        {
-            "prefabId": 1,
-            "path": "Assets/GameResources/Grass/Grass_C.prefab",
-            "assetId": 100001,
-            "x": -71,
-            "layer": 0,
-            "z": 122,
-            "slot": 0,
-            "position": {
-                "x": -71.0,
-                "y": 0.0,
-                "z": 122.0
-            },
-            "rotY": 180.0,
-            "flipX": false
-        },
-        {
-            "prefabId": 3,
-            "path": "Assets/GameResources/Grass/Grass_MR.prefab",
-            "assetId": 100001,
-            "x": -71,
-            "layer": 0,
-            "z": 122,
-            "slot": 0,
-            "position": {
-                "x": -71.0,
-                "y": 0.0,
-                "z": 122.0
-            },
-            "rotY": 180.0,
-            "flipX": false
-        },
-        {
-            "prefabId": 4,
-            "path": "Assets/GameResources/Grass/Grass_ML.prefab",
-            "assetId": 100001,
-            "x": -71,
-            "layer": 0,
-            "z": 122,
-            "slot": 0,
-            "position": {
-                "x": -71.0,
-                "y": 0.0,
-                "z": 122.0
-            },
-            "rotY": 90.0,
             "flipX": false
         },
         {
@@ -444349,70 +444221,6 @@
             "assetId": 100001,
             "x": 68,
             "layer": 0,
-            "z": -8,
-            "slot": 0,
-            "position": {
-                "x": 68.0,
-                "y": 0.0,
-                "z": -8.0
-            },
-            "rotY": 0.0,
-            "flipX": false
-        },
-        {
-            "prefabId": 1,
-            "path": "Assets/GameResources/Grass/Grass_C.prefab",
-            "assetId": 100001,
-            "x": 68,
-            "layer": 0,
-            "z": -8,
-            "slot": 0,
-            "position": {
-                "x": 68.0,
-                "y": 0.0,
-                "z": -8.0
-            },
-            "rotY": 0.0,
-            "flipX": false
-        },
-        {
-            "prefabId": 3,
-            "path": "Assets/GameResources/Grass/Grass_MR.prefab",
-            "assetId": 100001,
-            "x": 68,
-            "layer": 0,
-            "z": -8,
-            "slot": 0,
-            "position": {
-                "x": 68.0,
-                "y": 0.0,
-                "z": -8.0
-            },
-            "rotY": 0.0,
-            "flipX": false
-        },
-        {
-            "prefabId": 4,
-            "path": "Assets/GameResources/Grass/Grass_ML.prefab",
-            "assetId": 100001,
-            "x": 68,
-            "layer": 0,
-            "z": -8,
-            "slot": 0,
-            "position": {
-                "x": 68.0,
-                "y": 0.0,
-                "z": -8.0
-            },
-            "rotY": 270.0,
-            "flipX": false
-        },
-        {
-            "prefabId": 2,
-            "path": "Assets/GameResources/Grass/Square.prefab",
-            "assetId": 100001,
-            "x": 68,
-            "layer": 0,
             "z": -7,
             "slot": 0,
             "position": {
@@ -450597,70 +450405,6 @@
                 "z": 121.0
             },
             "rotY": 270.0,
-            "flipX": false
-        },
-        {
-            "prefabId": 2,
-            "path": "Assets/GameResources/Grass/Square.prefab",
-            "assetId": 100001,
-            "x": 68,
-            "layer": 0,
-            "z": 122,
-            "slot": 0,
-            "position": {
-                "x": 68.0,
-                "y": 0.0,
-                "z": 122.0
-            },
-            "rotY": 0.0,
-            "flipX": false
-        },
-        {
-            "prefabId": 1,
-            "path": "Assets/GameResources/Grass/Grass_C.prefab",
-            "assetId": 100001,
-            "x": 68,
-            "layer": 0,
-            "z": 122,
-            "slot": 0,
-            "position": {
-                "x": 68.0,
-                "y": 0.0,
-                "z": 122.0
-            },
-            "rotY": 270.0,
-            "flipX": false
-        },
-        {
-            "prefabId": 3,
-            "path": "Assets/GameResources/Grass/Grass_MR.prefab",
-            "assetId": 100001,
-            "x": 68,
-            "layer": 0,
-            "z": 122,
-            "slot": 0,
-            "position": {
-                "x": 68.0,
-                "y": 0.0,
-                "z": 122.0
-            },
-            "rotY": 270.0,
-            "flipX": false
-        },
-        {
-            "prefabId": 4,
-            "path": "Assets/GameResources/Grass/Grass_ML.prefab",
-            "assetId": 100001,
-            "x": 68,
-            "layer": 0,
-            "z": 122,
-            "slot": 0,
-            "position": {
-                "x": 68.0,
-                "y": 0.0,
-                "z": 122.0
-            },
-            "rotY": 180.0,
             "flipX": false
         },
         {
@@ -459381,6 +459125,262 @@
                 "z": 59.0
             },
             "rotY": 270.0,
+            "flipX": false
+        },
+        {
+            "prefabId": 2,
+            "path": "Assets/GameResources/Grass/Square.prefab",
+            "assetId": 100001,
+            "x": -71,
+            "layer": 0,
+            "z": -8,
+            "slot": 0,
+            "position": {
+                "x": -71.0,
+                "y": 0.0,
+                "z": -8.0
+            },
+            "rotY": 0.0,
+            "flipX": false
+        },
+        {
+            "prefabId": 7,
+            "path": "Assets/GameResources/SceneArt/SceneModel/Terrain/Mountain/Prefab/SM_Terrain_Mountain_T_C.prefab",
+            "assetId": 100001,
+            "x": -71,
+            "layer": 0,
+            "z": -8,
+            "slot": 0,
+            "position": {
+                "x": -71.0,
+                "y": 0.0,
+                "z": -8.0
+            },
+            "rotY": 90.0,
+            "flipX": false
+        },
+        {
+            "prefabId": 3,
+            "path": "Assets/GameResources/Grass/Grass_MR.prefab",
+            "assetId": 100001,
+            "x": -71,
+            "layer": 0,
+            "z": -8,
+            "slot": 0,
+            "position": {
+                "x": -71.0,
+                "y": 0.0,
+                "z": -8.0
+            },
+            "rotY": 90.0,
+            "flipX": false
+        },
+        {
+            "prefabId": 4,
+            "path": "Assets/GameResources/Grass/Grass_ML.prefab",
+            "assetId": 100001,
+            "x": -71,
+            "layer": 0,
+            "z": -8,
+            "slot": 0,
+            "position": {
+                "x": -71.0,
+                "y": 0.0,
+                "z": -8.0
+            },
+            "rotY": 0.0,
+            "flipX": false
+        },
+        {
+            "prefabId": 2,
+            "path": "Assets/GameResources/Grass/Square.prefab",
+            "assetId": 100001,
+            "x": -71,
+            "layer": 0,
+            "z": 122,
+            "slot": 0,
+            "position": {
+                "x": -71.0,
+                "y": 0.0,
+                "z": 122.0
+            },
+            "rotY": 0.0,
+            "flipX": false
+        },
+        {
+            "prefabId": 7,
+            "path": "Assets/GameResources/SceneArt/SceneModel/Terrain/Mountain/Prefab/SM_Terrain_Mountain_T_C.prefab",
+            "assetId": 100001,
+            "x": -71,
+            "layer": 0,
+            "z": 122,
+            "slot": 0,
+            "position": {
+                "x": -71.0,
+                "y": 0.0,
+                "z": 122.0
+            },
+            "rotY": 180.0,
+            "flipX": false
+        },
+        {
+            "prefabId": 3,
+            "path": "Assets/GameResources/Grass/Grass_MR.prefab",
+            "assetId": 100001,
+            "x": -71,
+            "layer": 0,
+            "z": 122,
+            "slot": 0,
+            "position": {
+                "x": -71.0,
+                "y": 0.0,
+                "z": 122.0
+            },
+            "rotY": 180.0,
+            "flipX": false
+        },
+        {
+            "prefabId": 4,
+            "path": "Assets/GameResources/Grass/Grass_ML.prefab",
+            "assetId": 100001,
+            "x": -71,
+            "layer": 0,
+            "z": 122,
+            "slot": 0,
+            "position": {
+                "x": -71.0,
+                "y": 0.0,
+                "z": 122.0
+            },
+            "rotY": 90.0,
+            "flipX": false
+        },
+        {
+            "prefabId": 2,
+            "path": "Assets/GameResources/Grass/Square.prefab",
+            "assetId": 100001,
+            "x": 68,
+            "layer": 0,
+            "z": -8,
+            "slot": 0,
+            "position": {
+                "x": 68.0,
+                "y": 0.0,
+                "z": -8.0
+            },
+            "rotY": 0.0,
+            "flipX": false
+        },
+        {
+            "prefabId": 7,
+            "path": "Assets/GameResources/SceneArt/SceneModel/Terrain/Mountain/Prefab/SM_Terrain_Mountain_T_C.prefab",
+            "assetId": 100001,
+            "x": 68,
+            "layer": 0,
+            "z": -8,
+            "slot": 0,
+            "position": {
+                "x": 68.0,
+                "y": 0.0,
+                "z": -8.0
+            },
+            "rotY": 0.0,
+            "flipX": false
+        },
+        {
+            "prefabId": 3,
+            "path": "Assets/GameResources/Grass/Grass_MR.prefab",
+            "assetId": 100001,
+            "x": 68,
+            "layer": 0,
+            "z": -8,
+            "slot": 0,
+            "position": {
+                "x": 68.0,
+                "y": 0.0,
+                "z": -8.0
+            },
+            "rotY": 0.0,
+            "flipX": false
+        },
+        {
+            "prefabId": 4,
+            "path": "Assets/GameResources/Grass/Grass_ML.prefab",
+            "assetId": 100001,
+            "x": 68,
+            "layer": 0,
+            "z": -8,
+            "slot": 0,
+            "position": {
+                "x": 68.0,
+                "y": 0.0,
+                "z": -8.0
+            },
+            "rotY": 270.0,
+            "flipX": false
+        },
+        {
+            "prefabId": 2,
+            "path": "Assets/GameResources/Grass/Square.prefab",
+            "assetId": 100001,
+            "x": 68,
+            "layer": 0,
+            "z": 122,
+            "slot": 0,
+            "position": {
+                "x": 68.0,
+                "y": 0.0,
+                "z": 122.0
+            },
+            "rotY": 0.0,
+            "flipX": false
+        },
+        {
+            "prefabId": 7,
+            "path": "Assets/GameResources/SceneArt/SceneModel/Terrain/Mountain/Prefab/SM_Terrain_Mountain_T_C.prefab",
+            "assetId": 100001,
+            "x": 68,
+            "layer": 0,
+            "z": 122,
+            "slot": 0,
+            "position": {
+                "x": 68.0,
+                "y": 0.0,
+                "z": 122.0
+            },
+            "rotY": 270.0,
+            "flipX": false
+        },
+        {
+            "prefabId": 3,
+            "path": "Assets/GameResources/Grass/Grass_MR.prefab",
+            "assetId": 100001,
+            "x": 68,
+            "layer": 0,
+            "z": 122,
+            "slot": 0,
+            "position": {
+                "x": 68.0,
+                "y": 0.0,
+                "z": 122.0
+            },
+            "rotY": 270.0,
+            "flipX": false
+        },
+        {
+            "prefabId": 4,
+            "path": "Assets/GameResources/Grass/Grass_ML.prefab",
+            "assetId": 100001,
+            "x": 68,
+            "layer": 0,
+            "z": 122,
+            "slot": 0,
+            "position": {
+                "x": 68.0,
+                "y": 0.0,
+                "z": 122.0
+            },
+            "rotY": 180.0,
             "flipX": false
         },
         {

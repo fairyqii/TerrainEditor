@@ -12,7 +12,7 @@ namespace ModelTools
 {
     /// <summary>
     /// 生成同名Prefab：选中 FBX，在指定文件夹生成同名 Prefab（根节点为空物体，FBX 作为子物体放在里面）。
-    /// 文件夹：默认「FBX 所在文件夹/Prefab/」，不存在就新建；可手动填写、选择或拖入文件夹；留空则生成在 FBX 所在文件夹。
+    /// 文件夹：默认「FBX 所在文件夹的上一级/Prefab/」（如 Mountain/Mesh/a.fbx → Mountain/Prefab/），不存在就新建；可手动填写、选择或拖入文件夹；留空则生成在 FBX 所在文件夹。
     /// </summary>
     public partial class ModelToolWindow
     {
@@ -33,11 +33,11 @@ namespace ModelTools
 
         const string DirTooltip =
             "以 Assets 开头：生成到这个文件夹\n" +
-            "相对路径（如 Prefab/、../Prefabs/）：相对于各 FBX 所在文件夹\n" +
+            "相对路径（如 ../Prefab/、Prefab/）：相对于各 FBX 所在文件夹\n" +
             "留空：生成在 FBX 所在文件夹\n" +
             "文件夹不存在会自动新建";
 
-        // 文件夹输入框：未手动修改时跟随选择自动填写「FBX 所在文件夹/Prefab/」
+        // 文件夹输入框：未手动修改时跟随选择自动填写「FBX 所在文件夹的上一级/Prefab/」
         [SerializeField] string m_DirText = "";
         [SerializeField] bool m_DirCustom;
         bool m_Overwrite;
@@ -65,12 +65,27 @@ namespace ModelTools
 
         // ================================================================== 路径
 
-        /// <summary>默认文件夹：所有 FBX 在同一文件夹时显示完整路径，否则用相对路径（各自文件夹下的 Prefab/）</summary>
+        /// <summary>默认文件夹（输入框显示）：所有 FBX 的默认文件夹相同时显示完整路径，否则显示相对路径 ../Prefab/</summary>
         static string AutoDirText(List<string> sources)
         {
-            var dirs = sources.Select(DirOf).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
-            return dirs.Count == 1 ? dirs[0] + "/Prefab/" : "Prefab/";
+            var dirs = sources.Select(DefaultDir).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+            return dirs.Count == 1 ? dirs[0] + "/" : "../" + DefaultFolderName + "/";
         }
+
+        const string DefaultFolderName = "Prefab";
+
+        /// <summary>上一级文件夹；Assets 没有上一级，返回 Assets</summary>
+        static string ParentOf(string dir)
+        {
+            int i = dir.LastIndexOf('/');
+            return i > 0 ? dir.Substring(0, i) : dir;
+        }
+
+        /// <summary>
+        /// 默认生成文件夹：FBX 所在文件夹的上一级/Prefab（与 Mesh / Material / Prefab 并列的目录结构），
+        /// 例如 Assets/Terrain/Mountain/Mesh/a.fbx → Assets/Terrain/Mountain/Prefab；FBX 直接在 Assets 下时为 Assets/Prefab
+        /// </summary>
+        static string DefaultDir(string src) => ParentOf(DirOf(src)) + "/" + DefaultFolderName;
 
         /// <summary>系统路径 → Assets/... 路径（必须在当前工程的 Assets 内）</summary>
         static bool TryToAssetPath(string fullPath, out string assetPath)
@@ -222,7 +237,10 @@ namespace ModelTools
             {
                 var row = new PlanRow { src = src };
                 m_Plan.Add(row);
-                if (!ResolveDir(m_DirText, src, out row.dir, out var err))
+                string err = null;
+                // 默认：每个 FBX 各自的「上一级/Prefab」（不经过输入框文字，FBX 直接在 Assets 下时也不会出错）
+                if (!m_DirCustom) row.dir = DefaultDir(src);
+                else if (!ResolveDir(m_DirText, src, out row.dir, out err))
                 {
                     row.state = PlanState.Error;
                     row.msg = err;
@@ -242,12 +260,14 @@ namespace ModelTools
             m_PlanNewDirs = m_PlanDirs.Count(d => !FolderExists(d));
         }
 
-        /// <summary>列表中显示的目标文件夹：相对 FBX 所在文件夹（同文件夹 / 子文件夹）或完整路径</summary>
+        /// <summary>列表中显示的目标文件夹：相对 FBX 所在文件夹（同文件夹 / 子文件夹 / 上一级下的文件夹）或完整路径</summary>
         static string ShortDir(PlanRow r)
         {
             string srcDir = DirOf(r.src);
             if (string.Equals(r.dir, srcDir, StringComparison.OrdinalIgnoreCase)) return "FBX 同文件夹";
             if (r.dir.StartsWith(srcDir + "/", StringComparison.OrdinalIgnoreCase)) return "→ " + r.dir.Substring(srcDir.Length + 1) + "/";
+            string parent = ParentOf(srcDir);
+            if (parent != srcDir && r.dir.StartsWith(parent + "/", StringComparison.OrdinalIgnoreCase)) return "→ ../" + r.dir.Substring(parent.Length + 1) + "/";
             return "→ " + r.dir + "/";
         }
 
@@ -480,7 +500,7 @@ namespace ModelTools
             }
             using (new EditorGUI.DisabledScope(!m_DirCustom))
             {
-                if (GUILayout.Button(new GUIContent("默认", "恢复为「FBX 所在文件夹/Prefab/」"), EditorStyles.miniButtonRight, GUILayout.Width(40)))
+                if (GUILayout.Button(new GUIContent("默认", "恢复为「FBX 所在文件夹的上一级/Prefab/」"), EditorStyles.miniButtonRight, GUILayout.Width(40)))
                     SetDir(null);
             }
             EditorGUILayout.EndHorizontal();
@@ -488,7 +508,7 @@ namespace ModelTools
 
             EditorGUILayout.BeginHorizontal();
             GUILayout.Space(EditorGUIUtility.labelWidth + 2);
-            GUILayout.Label("可手动填写、点「…」选择，或把文件夹拖到输入框；不存在会自动新建；留空则生成在 FBX 所在文件夹。相对路径（如 Prefab/）相对于各 FBX 所在文件夹。", s_Hint);
+            GUILayout.Label("可手动填写、点「…」选择，或把文件夹拖到输入框；不存在会自动新建；留空则生成在 FBX 所在文件夹。默认为 FBX 所在文件夹的上一级/Prefab/；相对路径（如 ../Prefab/）相对于各 FBX 所在文件夹。", s_Hint);
             EditorGUILayout.EndHorizontal();
 
             if (m_PlanDirs.Count == 1)

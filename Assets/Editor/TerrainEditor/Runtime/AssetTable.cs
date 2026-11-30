@@ -24,6 +24,11 @@ namespace TerrainEditor
         public int type2;
         /// <summary>物品堆叠上限（背包中一格最多叠放的数量）</summary>
         public int stack = DefaultStack;
+        /// <summary>
+        /// 材质路径（地砖用）：填了 = 普通地砖，铺上后把同一格地形的「地砖面」换成这个材质；
+        /// 不填 = 特殊地砖，生成模型列的模型，两个材质槽按四周地砖的材质赋值
+        /// </summary>
+        public string material = "";
 
         public const int DefaultStack = 99;
         /// <summary>表中未知列，原样保留</summary>
@@ -31,6 +36,8 @@ namespace TerrainEditor
 
         public int Slot => TEDefine.SlotOfType1(type1);
         public bool ValidType1 => TEDefine.IsValidType1(type1);
+        public bool IsTile => type1 == (int)ObjectType1.Tile;
+        public bool HasMaterial => !string.IsNullOrEmpty(material);
 
         public AssetRow Clone()
         {
@@ -67,10 +74,10 @@ namespace TerrainEditor
         public const string SheetType1 = "一级类型";
         public const string SheetType2 = "二级类型";
 
-        public static readonly string[] ColDesc = { "ID", "名称", "图标", "模型路径", "占据空间", "拓扑ID", "一级类型", "二级类型", "物品堆叠" };
-        public static readonly string[] ColName = { "id", "name", "icon", "modelPath", "occupy", "topologyId", "type1", "type2", "stack" };
-        public static readonly string[] ColType = { "int", "string", "string", "string", "list<float>", "int", "enum", "enum", "int" };
-        public static readonly float[] ColWidth = { 10, 14, 40, 46, 16, 9, 9, 9, 9 };
+        public static readonly string[] ColDesc = { "ID", "名称", "图标", "模型路径", "占据空间", "拓扑ID", "一级类型", "二级类型", "物品堆叠", "材质" };
+        public static readonly string[] ColName = { "id", "name", "icon", "modelPath", "occupy", "topologyId", "type1", "type2", "stack", "material" };
+        public static readonly string[] ColType = { "int", "string", "string", "string", "list<float>", "int", "enum", "enum", "int", "string" };
+        public static readonly float[] ColWidth = { 10, 14, 40, 46, 16, 9, 9, 9, 9, 46 };
 
         static readonly string[] T1Desc = { "一级类型ID", "名称", "说明" };
         static readonly string[] T1Name = { "id", "name", "desc" };
@@ -266,6 +273,7 @@ namespace TerrainEditor
                         type2 = ParseInt(Cell(line, known, 7)),
                         // 没有这一列（旧表）或单元格为空时为 99
                         stack = ParseInt(Cell(line, known, 8), AssetRow.DefaultStack),
+                        material = Cell(line, known, 9),
                     };
                     foreach (var c in extraCols) row.extra.Add(c < line.Count ? line[c] : "");
                     table.rows.Add(row);
@@ -353,6 +361,7 @@ namespace TerrainEditor
                     r.type1.ToString(),
                     r.type2 != 0 ? r.type2.ToString() : "",
                     r.stack.ToString(),
+                    r.material ?? "",
                 };
                 for (int i = 0; i < extraName.Count; i++) line.Add(i < r.extra.Count ? r.extra[i] : "");
                 data.Add(line);

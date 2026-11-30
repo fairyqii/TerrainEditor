@@ -104,6 +104,18 @@ namespace TerrainEditor
         public int prefabId;
         /// <summary>随机模式下的权重</summary>
         public float weight = 1f;
+        /// <summary>赋予的材质（Assets 路径）；为空 = 使用 Prefab 默认材质</summary>
+        public string material = "";
+        /// <summary>编辑器用 GUID，材质移动 / 改名后自动修复路径</summary>
+        public string materialGuid = "";
+        /// <summary>是否偏移；勾选后输出位置沿 Y 轴偏移 offsetY（米）</summary>
+        public bool useOffset;
+        public float offsetY;
+        /// <summary>地砖面：这一格铺了普通地砖时，把该 Prefab 的材质换成地砖材质（例如地形顶面的通用片）</summary>
+        public bool tileFace;
+
+        public bool HasMaterial => !string.IsNullOrEmpty(material);
+        public float OffsetY => useOffset ? offsetY : 0f;
 
         public OutputEntry Clone() => (OutputEntry)MemberwiseClone();
     }
@@ -190,6 +202,15 @@ namespace TerrainEditor
             mirror ??= new OutputGroup();
             forward.entries ??= new List<OutputEntry>();
             mirror.entries ??= new List<OutputEntry>();
+            foreach (var e in forward.entries) SanitizeEntry(e);
+            foreach (var e in mirror.entries) SanitizeEntry(e);
+        }
+
+        static void SanitizeEntry(OutputEntry e)
+        {
+            if (e == null) return;
+            e.material ??= "";
+            e.materialGuid ??= "";
         }
 
         static bool[] Resize(bool[] src, bool firstDefault)
@@ -325,7 +346,7 @@ namespace TerrainEditor
     [Serializable]
     public class CollectionsData
     {
-        /// <summary>特殊集合ID：自身（当前绘制物体的ID）</summary>
+        /// <summary>特殊集合ID：自身（当前绘制物体的ID；执行变体的拓扑时为变体ID）</summary>
         public const int SelfSetId = -1;
 
         public List<ObjectCollection> collections = new List<ObjectCollection>();

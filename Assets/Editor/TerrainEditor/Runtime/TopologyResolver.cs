@@ -21,20 +21,24 @@ namespace TerrainEditor
         public float rotY;
         /// <summary>是否需要 X 轴翻转缩放（镜像回退）</summary>
         public bool flipX;
+        /// <summary>赋予的材质路径；为空 = Prefab 默认材质</summary>
+        public string material;
+        /// <summary>地砖面：所在格铺了普通地砖时换成地砖材质</summary>
+        public bool tileFace;
+        /// <summary>按材质槽赋予的材质（特殊地砖用）；null 或某项为空 = 该槽保持默认材质</summary>
+        public string[] slotMaterials;
     }
 
     /// <summary>求解过程信息（用于编辑器显示/调试）</summary>
     public class ResolveInfo
     {
         public readonly List<string> hits = new List<string>();
-        public readonly List<int> variantChain = new List<int>();
         public string source = "";
         public string warning = "";
 
         public void Clear()
         {
             hits.Clear();
-            variantChain.Clear();
             source = "";
             warning = "";
         }
@@ -42,7 +46,6 @@ namespace TerrainEditor
         public override string ToString()
         {
             var s = source;
-            if (variantChain.Count > 0) s += "  变体链: " + string.Join("→", variantChain);
             if (hits.Count > 0) s += "\n命中: " + string.Join(", ", hits);
             if (!string.IsNullOrEmpty(warning)) s += "\n⚠ " + warning;
             return s;
@@ -52,15 +55,116 @@ namespace TerrainEditor
     /// <summary>
     /// 拓扑求解器：根据周围 3x3x3 格子与规则计算一个格子应输出的 Prefab。
     /// 流程：按顺序判定未隐藏的规则 → 每条规则对勾选的旋转/镜像角度分别判定 → 命中则输出对应角度的 Prefab；
-    /// 所有规则都未命中 → 执行变体（变体ID的拓扑，带循环保护）→ 仍未命中则使用资产表模型路径。
+    /// 所有规则都未命中 → 执行变体（变体ID的拓扑，带循环保护；此时规则中的「自身ID」指变体ID）→ 仍未命中则使用资产表模型路径。
     /// </summary>
     public static class TopologyResolver
     {
         static readonly List<int> s_Contents = new List<int>(4);
         static readonly List<GridTransform> s_Transforms = new List<GridTransform>(8);
+        static readonly List<TopoOutput> s_TmpOutputs = new List<TopoOutput>();
+
+        /// <summary>
+        /// 这一格应放的ID：自身拓扑有规则命中（或没有拓扑）→ 自身；没有命中 → 沿变体链找第一个有规则命中的ID；
+        /// 都没有命中且变体为空 → 0，表示这一格不发生任何改变
+        /// </summary>
+        public static int PlaceableId(TopoDatabase db, ITopoWorldQuery world, Vector3Int cell, int assetId)
+        {
+            var origin = db.GetAsset(assetId);
+            if (origin == null) return 0;
+            var visited = new HashSet<int>();
+            for (var a = origin; a != null && visited.Add(a.id); )
+            {
+                var topo = a.topologyId > 0 ? db.GetTopology(a.topologyId) : null;
+                if (topo == null) return a.id;
+                s_TmpOutputs.Clear();
+                if (EvaluateTopology(db, world, cell, a.id, origin.Slot, topo, s_TmpOutputs, null)) return a.id;
+                a = topo.variantId > 0 ? db.GetAsset(topo.variantId) : null;
+            }
+            return 0;
+        }
 
         public static void Resolve(TopoDatabase db, ITopoWorldQuery world, Vector3Int cell, int assetId, int placeRot,
             List<TopoOutput> outputs, ResolveInfo info = null)
+        {
+            ResolveOutputs(db, world, cell, assetId, placeRot, outputs, info);
+            ApplyTileMaterials(db, world, cell, db.GetAsset(assetId), placeRot, outputs);
+        }
+
+        // ================================================================== 地砖
+
+        static readonly int TerrainSlot = TEDefine.SlotOfType1((int)ObjectType1.Terrain);
+        static readonly int TileSlot = TEDefine.SlotOfType1((int)ObjectType1.Tile);
+
+        // 特殊地砖两个材质槽对应的相邻格（未旋转时；俯视 上=+Z 左=-X 右=+X 下=-Z）
+        static readonly Vector3Int s_Up = new Vector3Int(0, 0, 1), s_Left = new Vector3Int(-1, 0, 0);
+        static readonly Vector3Int s_Right = new Vector3Int(1, 0, 0), s_Down = new Vector3Int(0, 0, -1);
+
+        /// <summary>格子里普通地砖的材质；没有地砖或是特殊地砖返回 null</summary>
+        static string TileMaterialAt(TopoDatabase db, ITopoWorldQuery world, Vector3Int cell)
+        {
+            var t = db.GetAsset(world.GetAssetAt(cell, TileSlot));
+            return t != null && t.IsTile && t.HasMaterial ? t.material : null;
+        }
+
+        /// <summary>两条边的地砖材质相同时返回该材质，否则 null（保持默认）</summary>
+        static string EdgeMaterial(TopoDatabase db, ITopoWorldQuery world, Vector3Int cell, int rot, Vector3Int a, Vector3Int b)
+        {
+            var ma = TileMaterialAt(db, world, cell + OccupyUtil.Rotate(a, rot));
+            return ma != null && ma == TileMaterialAt(db, world, cell + OccupyUtil.Rotate(b, rot)) ? ma : null;
+        }
+
+        /// <summary>
+        /// 地砖材质：
+        /// - 勾了「地砖面」的输出：所在格铺了普通地砖（填了材质）→ 换成该地砖的材质；
+        ///   铺了特殊地砖 → 不生成（由特殊地砖的模型代替，避免两层面片重叠）
+        /// - 特殊地砖（地砖未填材质）的模型：材质槽0 = 上+左两格地砖材质相同时的材质，材质槽1 = 右+下；随摆放旋转
+        /// </summary>
+        static void ApplyTileMaterials(TopoDatabase db, ITopoWorldQuery world, Vector3Int cell, AssetRow self, int placeRot, List<TopoOutput> outputs)
+        {
+            if (self == null || outputs.Count == 0) return;
+            AssetRow tile = null;
+            bool tileChecked = false;
+            string[] slots = self.IsTile && !self.HasMaterial
+                ? new[] { EdgeMaterial(db, world, cell, placeRot, s_Up, s_Left), EdgeMaterial(db, world, cell, placeRot, s_Right, s_Down) }
+                : null;
+            for (int i = outputs.Count - 1; i >= 0; i--)
+            {
+                var o = outputs[i];
+                if (o.tileFace)
+                {
+                    if (!tileChecked)
+                    {
+                        var t = db.GetAsset(world.GetAssetAt(cell, TileSlot));
+                        tile = t != null && t.IsTile ? t : null;
+                        tileChecked = true;
+                    }
+                    if (tile != null && !tile.HasMaterial)
+                    {
+                        outputs.RemoveAt(i);
+                        continue;
+                    }
+                    if (tile != null) o.material = tile.material;
+                }
+                if (slots != null && o.prefabId == 0) o.slotMaterials = slots;
+                outputs[i] = o;
+            }
+        }
+
+        /// <summary>地砖只能铺在输出了「地砖面」的地形上（水地形等没勾地砖面的不能铺）</summary>
+        public static bool CanLayTile(TopoDatabase db, ITopoWorldQuery world, Vector3Int cell)
+        {
+            int terrain = world.GetAssetAt(cell, TerrainSlot);
+            if (terrain == 0) return false;
+            ResolveOutputs(db, world, cell, terrain, 0, s_TmpOutputs, null);
+            foreach (var o in s_TmpOutputs)
+                if (o.tileFace) return true;
+            return false;
+        }
+
+        // ================================================================== 拓扑
+
+        static void ResolveOutputs(TopoDatabase db, ITopoWorldQuery world, Vector3Int cell, int assetId, int placeRot,
+            List<TopoOutput> outputs, ResolveInfo info)
         {
             outputs.Clear();
             info?.Clear();
@@ -85,7 +189,9 @@ namespace TerrainEditor
                     break;
                 }
 
-                if (EvaluateTopology(db, world, cell, assetId, selfSlot, topo, outputs, info))
+                // 「自身ID」= 当前执行的拓扑所属物体：原物体，执行变体时为变体ID
+                // （槽位仍按原物体：格子里实际放的是原物体，判定当前格时排除的是它所在的槽位）
+                if (EvaluateTopology(db, world, cell, cur.id, selfSlot, topo, outputs, info))
                 {
                     if (info != null) info.source = $"拓扑[{topo.topologyId}]{topo.name}";
                     return;
@@ -104,7 +210,6 @@ namespace TerrainEditor
                     if (info != null) info.warning = $"变体出现循环（{v}）已中断";
                     break;
                 }
-                info?.variantChain.Add(v);
                 cur = next;
             }
 
@@ -278,9 +383,11 @@ namespace TerrainEditor
             {
                 prefabId = e.prefabId,
                 prefabPath = pe != null ? pe.path : null,
-                localPos = Vector3.zero,
+                localPos = new Vector3(0, e.OffsetY, 0),
                 rotY = t.AngleY,
                 flipX = flip,
+                material = e.HasMaterial ? e.material : null,
+                tileFace = e.tileFace,
             });
         }
 

@@ -700,7 +700,6 @@ namespace TerrainEditor.EditorTools
             TEGUI.DrawIcon(thumb, prefab != null ? (AssetPreview.GetAssetPreview(prefab) ?? AssetPreview.GetMiniThumbnail(prefab)) : null);
 
             EditorGUILayout.BeginVertical();
-            GUILayout.Space(8);
             EditorGUILayout.BeginHorizontal();
             var np = (GameObject)EditorGUILayout.ObjectField(prefab, typeof(GameObject), false, GUILayout.Width(220));
             if (np != prefab)
@@ -724,9 +723,55 @@ namespace TerrainEditor.EditorTools
                 Defer(() => { if (idx < g.entries.Count) g.entries.RemoveAt(idx); });
             GUILayout.FlexibleSpace();
             EditorGUILayout.EndHorizontal();
+
+            // 材质：不勾选 = Prefab 默认材质；勾选后指定材质，生成时赋予该 Prefab 的所有网格
+            EditorGUILayout.BeginHorizontal();
+            bool use = GUILayout.Toggle(e.HasMaterial || m_MatPending.Contains(e), new GUIContent("材质",
+                "不勾选：使用 Prefab 默认材质\n勾选：生成时把指定材质赋予该 Prefab 的所有网格（同一个 Prefab 可在不同物体的规则中用不同材质）"), GUILayout.Width(48));
+            if (!use)
+            {
+                m_MatPending.Remove(e);
+                if (e.HasMaterial) TEDB.SetEntryMaterial(e, null);
+            }
+            else
+            {
+                if (!e.HasMaterial) m_MatPending.Add(e);
+                var mat = TEDB.LoadMaterial(e.material);
+                var nm = (Material)EditorGUILayout.ObjectField(mat, typeof(Material), false, GUILayout.Width(220));
+                if (nm != mat)
+                {
+                    TEDB.SetEntryMaterial(e, nm);
+                    if (nm != null) m_MatPending.Remove(e);
+                }
+                if (e.HasMaterial && mat == null)
+                    GUILayout.Label(new GUIContent("材质丢失", e.material), TEGUI.SmallGray);
+                else if (!e.HasMaterial)
+                    GUILayout.Label("未选择材质时使用默认材质", TEGUI.SmallGray);
+            }
+            GUILayout.FlexibleSpace();
+            EditorGUILayout.EndHorizontal();
+
+            // 偏移：勾选后沿 Y 轴偏移（米），正数向上
+            EditorGUILayout.BeginHorizontal();
+            e.useOffset = GUILayout.Toggle(e.useOffset, new GUIContent("偏移", "勾选后生成位置沿 Y 轴偏移，单位：米（正数向上，负数向下）"), GUILayout.Width(48));
+            if (e.useOffset)
+            {
+                GUILayout.Label("高度", GUILayout.Width(28));
+                e.offsetY = EditorGUILayout.FloatField(e.offsetY, GUILayout.Width(60));
+                GUILayout.Label("米", TEGUI.SmallGray, GUILayout.Width(16));
+            }
+            GUILayout.Space(12);
+            e.tileFace = GUILayout.Toggle(e.tileFace, new GUIContent("地砖面",
+                "勾选：这一格铺了普通地砖时，把该 Prefab 的材质换成地砖的材质（例如地形顶面的通用片）。\n" +
+                "地砖只能铺在输出了「地砖面」的地形上，例如水地形不勾，就不能铺地砖。"), GUILayout.Width(64));
+            GUILayout.FlexibleSpace();
+            EditorGUILayout.EndHorizontal();
             EditorGUILayout.EndVertical();
             EditorGUILayout.EndHorizontal();
         }
+
+        /// <summary>勾选了“材质”但还没选材质的条目（界面状态，不保存）</summary>
+        readonly HashSet<OutputEntry> m_MatPending = new HashSet<OutputEntry>();
 
         /// <summary>处理 Prefab 拖拽：自动注册到 Prefab 配置</summary>
         static void HandlePrefabDrop(Rect drop, System.Action<PrefabEntry> onAdd)

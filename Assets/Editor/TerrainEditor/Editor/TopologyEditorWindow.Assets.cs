@@ -21,10 +21,10 @@ namespace TerrainEditor.EditorTools
         Vector2 m_TypeScroll;
 
         static readonly string[] s_AssetSubTabs = { AssetTable.SheetMain, AssetTable.SheetType1, AssetTable.SheetType2 };
-        static readonly string[] s_ColDesc = { "", "ID", "名称", "一级类型", "二级类型", "拓扑ID", "图标", "模型路径", "占据空间", "物品堆叠", "" };
-        static readonly string[] s_ColName = { "", "id", "name", "type1", "type2", "topologyId", "icon", "modelPath", "occupy", "stack", "" };
-        static readonly string[] s_ColType = { "", "int", "string", "enum", "enum", "int", "string", "string", "list<float>", "int", "" };
-        static readonly float[] s_ColW = { 48, 80, 120, 84, 120, 170, 200, 220, 160, 72, 64 };
+        static readonly string[] s_ColDesc = { "", "ID", "名称", "一级类型", "二级类型", "拓扑ID", "图标", "模型路径", "占据空间", "物品堆叠", "材质", "" };
+        static readonly string[] s_ColName = { "", "id", "name", "type1", "type2", "topologyId", "icon", "modelPath", "occupy", "stack", "material", "" };
+        static readonly string[] s_ColType = { "", "int", "string", "enum", "enum", "int", "string", "string", "list<float>", "int", "string", "" };
+        static readonly float[] s_ColW = { 48, 80, 120, 84, 120, 170, 200, 220, 160, 72, 200, 64 };
         static readonly int[] s_Type1Values = { 1, 2, 3, 4 };
 
         static string[] Type1Options => s_Type1Values.Select(t => $"{t} {TEDefine.Type1Name(t)}").ToArray();
@@ -306,7 +306,17 @@ namespace TerrainEditor.EditorTools
             row.stack = EditorGUI.IntField(stackRect, row.stack);
             x += s_ColW[9];
 
-            // 10 操作
+            // 10 材质（地砖用：填了 = 普通地砖，换地形地砖面的材质；不填 = 特殊地砖）
+            var matRect = Col(10, y1);
+            var mat = TEDB.LoadMaterial(row.material);
+            if (row.HasMaterial && mat == null) Bad(matRect);
+            var nMat = (Material)EditorGUI.ObjectField(matRect, mat, typeof(Material), false);
+            if (nMat != mat) row.material = nMat != null ? AssetDatabase.GetAssetPath(nMat) : "";
+            string matHint = !row.IsTile ? "（地砖用）" : row.HasMaterial ? row.material : "特殊地砖：按四周地砖材质";
+            GUI.Label(Col(10, y2, 16), new GUIContent(matHint, row.material), TEGUI.SmallGray);
+            x += s_ColW[10];
+
+            // 11 操作
             if (GUI.Button(new Rect(x, y1, 28, 18), new GUIContent("图", "根据模型生成图标"), EditorStyles.miniButtonLeft))
             {
                 var target = row;
