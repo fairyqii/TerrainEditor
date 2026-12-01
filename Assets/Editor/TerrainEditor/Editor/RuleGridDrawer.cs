@@ -61,9 +61,12 @@ namespace TerrainEditor.EditorTools
 
         public static Vector2 CalcSize(float cs) => new Vector2(3 * (cs * 3 + Pad * 2) + 2 * Gap, TitleH + cs * 3 + Pad * 2);
 
-        /// <summary>可编辑的规则网格。onContext(index) 右键回调。</summary>
+        /// <summary>
+        /// 可编辑的规则网格。onContext(index) 右键回调。
+        /// inherited：从父规则继承的条件（非 null 的格子显示继承的条件，带锁，不能选中修改）
+        /// </summary>
         public static void DrawEditable(TopoRule rule, RuleGridSelection sel, TopoDatabase db, float cs,
-            Action<int> onContext, Action onSelectionChanged)
+            Action<int> onContext, Action onSelectionChanged, CellCondition[] inherited = null)
         {
             var size = CalcSize(cs);
             var area = GUILayoutUtility.GetRect(size.x, size.y, GUILayout.ExpandWidth(false));
@@ -88,7 +91,15 @@ namespace TerrainEditor.EditorTools
                     int dx = col - 1, dz = 1 - row;
                     int idx = TopoGrid.Index(dx, dy, dz);
                     var r = new Rect(ox + col * cs + 1, oy + row * cs + 1, cs - 2, cs - 2);
-                    DrawCell(r, rule.cells[idx], idx, sel, db);
+                    var locked = inherited?[idx];
+                    DrawCell(r, locked ?? rule.cells[idx], idx, sel, db);
+                    if (locked != null)
+                    {
+                        // 继承自父规则：变暗 + 锁，不能选中
+                        EditorGUI.DrawRect(r, new Color(0, 0, 0, 0.35f));
+                        GUI.Label(new Rect(r.xMax - 16, r.yMax - 16, 16, 16), new GUIContent("🔒", "继承自父规则，只能在父规则中修改"), TEGUI.CellTag);
+                        continue;
+                    }
 
                     if (e.type == EventType.MouseDown && r.Contains(e.mousePosition))
                     {
@@ -180,11 +191,15 @@ namespace TerrainEditor.EditorTools
         // ------------------------------------------------------------ 迷你变换预览
 
         static readonly int[] s_Inv = new int[TopoGrid.CellCount];
+        static readonly CellCondition s_IgnoreCell = new CellCondition();
 
         public static Vector2 MiniSize(float cs) => new Vector2(3 * cs * 3 + 2 * 4, cs * 3);
 
-        /// <summary>绘制规则在某个变换下的实际判定样子（只读）</summary>
-        public static void DrawMini(Rect area, TopoRule rule, GridTransform t, float cs)
+        /// <summary>
+        /// 绘制规则在某个变换下的实际判定样子（只读）。
+        /// inherited：子规则继承的条件，保持父规则的方向不变换（子规则在这些格子上的条件不生效）
+        /// </summary>
+        public static void DrawMini(Rect area, TopoRule rule, GridTransform t, float cs, CellCondition[] inherited = null)
         {
             for (int o = 0; o < TopoGrid.CellCount; o++) s_Inv[TopoGrid.Index(t.Apply(TopoGrid.Offset(o)))] = o;
 
@@ -198,7 +213,8 @@ namespace TerrainEditor.EditorTools
                 {
                     int dx = col - 1, dz = 1 - row;
                     int viewIdx = TopoGrid.Index(dx, dy, dz);
-                    var c = rule.cells[s_Inv[viewIdx]];
+                    int src = s_Inv[viewIdx];
+                    var c = inherited?[viewIdx] ?? (inherited?[src] != null ? s_IgnoreCell : rule.cells[src]);
                     var r = new Rect(ox + col * cs, area.y + row * cs, cs - 1, cs - 1);
                     EditorGUI.DrawRect(r, TEGUI.CondColor(c));
                     if (viewIdx == TopoGrid.CenterIndex)

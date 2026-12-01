@@ -16,9 +16,10 @@ namespace TerrainEditor.EditorTools
             if (go != null) return go;
             var topo = TEDB.DB.GetTopology(row.topologyId);
             if (topo == null) return null;
-            foreach (var rule in topo.rules)
+            for (int i = 0; i < topo.rules.Count; i++)
             {
-                foreach (var e in rule.forward.entries)
+                if (topo.HasChildren(i)) continue; // 有子规则的规则不输出
+                foreach (var e in topo.rules[i].forward.entries)
                 {
                     go = TEDB.LoadPrefab(e.prefabId);
                     if (go != null) return go;

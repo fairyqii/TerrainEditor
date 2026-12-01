@@ -19,8 +19,6 @@ namespace TerrainEditor
         /// <summary>相对格子中心的位置</summary>
         public Vector3 localPos;
         public float rotY;
-        /// <summary>是否需要 X 轴翻转缩放（镜像回退）</summary>
-        public bool flipX;
         /// <summary>赋予的材质路径；为空 = Prefab 默认材质</summary>
         public string material;
         /// <summary>地砖面：所在格铺了普通地砖时换成地砖材质</summary>
@@ -54,13 +52,12 @@ namespace TerrainEditor
 
     /// <summary>
     /// 拓扑求解器：根据周围 3x3x3 格子与规则计算一个格子应输出的 Prefab。
-    /// 流程：按顺序判定未隐藏的规则 → 每条规则对勾选的旋转/镜像角度分别判定 → 命中则输出对应角度的 Prefab；
+    /// 流程：按规则树判定（同一级可选平级 / 顺序，见 EvaluateGroup）→ 每条规则对勾选的旋转/镜像角度分别判定 → 命中则输出对应角度的 Prefab；
     /// 所有规则都未命中 → 执行变体（变体ID的拓扑，带循环保护；此时规则中的「自身ID」指变体ID）→ 仍未命中则使用资产表模型路径。
     /// </summary>
     public static class TopologyResolver
     {
         static readonly List<int> s_Contents = new List<int>(4);
-        static readonly List<GridTransform> s_Transforms = new List<GridTransform>(8);
         static readonly List<TopoOutput> s_TmpOutputs = new List<TopoOutput>();
 
         /// <summary>
@@ -232,36 +229,114 @@ namespace TerrainEditor
             }
         }
 
+        static readonly CellCondition[] s_Eff = new CellCondition[TopoGrid.CellCount];
+        static readonly List<TopoRule> s_Ancestors = new List<TopoRule>(8);
+        static readonly List<CellCondition[]> s_OwnBuf = new List<CellCondition[]>();
+        static readonly List<bool[]> s_LockBuf = new List<bool[]>();
+        static readonly HashSet<int> s_Emitted = new HashSet<int>();
+
+        static T[] DepthBuf<T>(List<T[]> list, int depth)
+        {
+            while (list.Count <= depth) list.Add(new T[TopoGrid.CellCount]);
+            return list[depth];
+        }
+
+        /// <summary>
+        /// 判定拓扑的规则树，返回是否有输出规则（没有子规则的规则）命中。
+        /// - 同一级规则：平级 = 全部判定；顺序 = 从上到下判定，一条满足后同级其后的规则不再判定（类似 if / else if）。
+        /// - 有子规则的规则只作为条件：在它命中的每个角度上，依次判定它的子规则（子规则的角度都判定完，再回到父规则的下一个角度），自己不输出。
+        /// - 子规则的角度叠加在父规则命中的角度上（父 0° 时 = 子规则自己的角度；父 90° 时，子规则 0° 相当于旋转 90°；镜像同理）。
+        ///   继承的条件已由父规则在它的角度上判定，子规则只判定自己加的条件。
+        /// - 同一条规则叠加后得到相同的最终角度时只输出一次。
+        /// </summary>
         static bool EvaluateTopology(TopoDatabase db, ITopoWorldQuery world, Vector3Int cell, int selfId, int selfSlot,
             TopologyData topo, List<TopoOutput> outputs, ResolveInfo info)
         {
+            s_Ancestors.Clear();
+            s_Emitted.Clear();
+            var rootLock = DepthBuf(s_LockBuf, 0);
+            for (int c = 0; c < TopoGrid.CellCount; c++) rootLock[c] = false;
+            return EvaluateGroup(db, world, cell, selfId, selfSlot, topo, 0, topo.rules.Count, topo.rulesInOrder, 0,
+                GridTransform.Identity, outputs, info);
+        }
+
+        static bool EvaluateGroup(TopoDatabase db, ITopoWorldQuery world, Vector3Int cell, int selfId, int selfSlot,
+            TopologyData topo, int start, int end, bool inOrder, int depth, GridTransform baseT, List<TopoOutput> outputs, ResolveInfo info)
+        {
             bool any = false;
-            for (int ri = 0; ri < topo.rules.Count; ri++)
+            var locked = DepthBuf(s_LockBuf, depth); // 这一级继承的格子（祖先已判定）
+            var own = DepthBuf(s_OwnBuf, depth);
+            for (int ri = start; ri < end;)
             {
                 var rule = topo.rules[ri];
-                if (rule == null || rule.hidden) continue;
-
-                // 所有生效规则都参与判定；勾选的每个角度命中都会输出
-                rule.GetEnabledTransforms(s_Transforms);
-                for (int k = 0; k < s_Transforms.Count; k++)
+                int next = Mathf.Min(topo.SubtreeEnd(ri), end);
+                if (rule.hidden)
                 {
-                    var t = s_Transforms[k];
-                    if (!Match(db, world, cell, selfId, selfSlot, rule, t)) continue;
-                    any = true;
-                    Emit(db, topo, rule, ri, t, cell, outputs);
-                    info?.hits.Add($"{(string.IsNullOrEmpty(rule.name) ? "规则" + (ri + 1) : rule.name)}[{t.DisplayName}]");
+                    ri = next;
+                    continue;
                 }
+
+                // 自己的条件：继承的格子以父规则为准，不再判定
+                for (int c = 0; c < TopoGrid.CellCount; c++) own[c] = locked[c] ? null : rule.cells[c];
+                bool hasChildren = next > ri + 1;
+                if (hasChildren)
+                {
+                    var childLock = DepthBuf(s_LockBuf, depth + 1);
+                    for (int c = 0; c < TopoGrid.CellCount; c++) childLock[c] = locked[c] || rule.cells[c].type != CellCondType.Ignore;
+                }
+
+                bool matched = false;
+                for (int k = 0; k < 8; k++)
+                {
+                    var self = GridTransform.FromIndex(k);
+                    if (!rule.IsTransformEnabled(self)) continue;
+                    var t = GridTransform.Compose(baseT, self); // 叠加在父规则命中的角度上
+                    if (!MatchCells(db, world, cell, selfId, selfSlot, own, t)) continue;
+                    matched = true;
+                    if (hasChildren)
+                    {
+                        // 在这个角度上判定全部子规则，再回到下一个角度
+                        s_Ancestors.Add(rule);
+                        any |= EvaluateGroup(db, world, cell, selfId, selfSlot, topo, ri + 1, next, rule.childrenInOrder, depth + 1, t, outputs, info);
+                        s_Ancestors.RemoveAt(s_Ancestors.Count - 1);
+                        continue;
+                    }
+                    // 勾选的每个角度命中都会输出；叠加后角度重复的只输出一次
+                    any = true;
+                    if (!s_Emitted.Add(ri * 8 + t.Index)) continue;
+                    Emit(db, topo, rule, ri, t, cell, outputs);
+                    info?.hits.Add($"{RulePath(rule, ri)}[{t.DisplayName}]");
+                }
+                if (matched && inOrder) break; // 顺序判断：这一条满足，同级其后的规则不再判定
+                ri = next;
             }
             return any;
         }
 
-        /// <summary>判定规则在某个变换下是否命中</summary>
+        static string RuleName(TopoRule r, int index) => string.IsNullOrEmpty(r.name) ? "规则" + (index + 1) : r.name;
+
+        static string RulePath(TopoRule rule, int index)
+        {
+            if (s_Ancestors.Count == 0) return RuleName(rule, index);
+            var sb = new System.Text.StringBuilder();
+            foreach (var a in s_Ancestors) sb.Append(string.IsNullOrEmpty(a.name) ? "规则" : a.name).Append('/');
+            return sb.Append(RuleName(rule, index)).ToString();
+        }
+
+        /// <summary>判定一条规则（只用它自己的格子条件）在某个变换下是否命中</summary>
         public static bool Match(TopoDatabase db, ITopoWorldQuery world, Vector3Int cell, int selfId, int selfSlot,
             TopoRule rule, GridTransform t)
         {
+            for (int i = 0; i < TopoGrid.CellCount; i++) s_Eff[i] = rule.cells[i];
+            return MatchCells(db, world, cell, selfId, selfSlot, s_Eff, t);
+        }
+
+        static bool MatchCells(TopoDatabase db, ITopoWorldQuery world, Vector3Int cell, int selfId, int selfSlot,
+            CellCondition[] cells, GridTransform t)
+        {
             for (int i = 0; i < TopoGrid.CellCount; i++)
             {
-                var c = rule.cells[i];
+                var c = cells[i];
                 if (c == null || c.type == CellCondType.Ignore) continue;
                 var target = cell + t.Apply(TopoGrid.Offset(i));
                 if (!CheckCell(db, world, target, i == TopoGrid.CenterIndex, selfId, selfSlot, c)) return false;
@@ -353,30 +428,23 @@ namespace TerrainEditor
         static void Emit(TopoDatabase db, TopologyData topo, TopoRule rule, int ruleIndex, GridTransform t, Vector3Int cell,
             List<TopoOutput> outputs)
         {
-            OutputGroup group;
-            bool flip = false;
-            if (t.mirror)
-            {
-                if (rule.mirror != null && rule.mirror.entries.Count > 0) group = rule.mirror;
-                else { group = rule.forward; flip = true; } // 镜像列表为空：正向Prefab沿X轴翻转
-            }
-            else group = rule.forward;
-
+            // 正向角度命中 → 正向 Prefab；镜像角度命中 → 镜像 Prefab（列表为空时不输出）
+            var group = t.mirror ? rule.mirror : rule.forward;
             if (group == null || group.entries.Count == 0) return;
 
             if (group.random)
             {
                 uint h = Hash(cell.x, cell.y, cell.z, topo.topologyId, ruleIndex, t.Index);
                 var e = WeightedPick(group.entries, h);
-                if (e != null) Add(db, e, t, flip, outputs);
+                if (e != null) Add(db, e, t, outputs);
             }
             else
             {
-                foreach (var e in group.entries) Add(db, e, t, flip, outputs);
+                foreach (var e in group.entries) Add(db, e, t, outputs);
             }
         }
 
-        static void Add(TopoDatabase db, OutputEntry e, GridTransform t, bool flip, List<TopoOutput> outputs)
+        static void Add(TopoDatabase db, OutputEntry e, GridTransform t, List<TopoOutput> outputs)
         {
             var pe = db.GetPrefab(e.prefabId);
             outputs.Add(new TopoOutput
@@ -385,7 +453,6 @@ namespace TerrainEditor
                 prefabPath = pe != null ? pe.path : null,
                 localPos = new Vector3(0, e.OffsetY, 0),
                 rotY = t.AngleY,
-                flipX = flip,
                 material = e.HasMaterial ? e.material : null,
                 tileFace = e.tileFace,
             });

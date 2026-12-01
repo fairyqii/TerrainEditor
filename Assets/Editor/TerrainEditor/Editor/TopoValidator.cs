@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using UnityEngine;
 
 namespace TerrainEditor.EditorTools
@@ -85,10 +86,31 @@ namespace TerrainEditor.EditorTools
 
             var ts = new List<GridTransform>();
             rule.GetEnabledTransforms(ts);
+            bool hasChildren = topo.HasChildren(ruleIndex);
             if (ts.Count == 0) Add(IssueLevel.Error, "没有勾选任何旋转/镜像角度，规则永远不会生效");
-            if (rule.forward.entries.Count == 0 && ts.Exists(t => !t.mirror)) Add(IssueLevel.Warning, "正向输出Prefab列表为空");
-            if (rule.AnyMirror && rule.mirror.entries.Count == 0)
-                Add(IssueLevel.Info, "镜像Prefab列表为空，将使用正向Prefab翻转代替");
+            if (hasChildren)
+            {
+                if (rule.forward.entries.Count > 0 || rule.mirror.entries.Count > 0)
+                    Add(IssueLevel.Info, "有子规则，配置的输出 Prefab 不会生成");
+            }
+            else
+            {
+                // 按最终角度检查：父规则有镜像时，子规则的正向角度叠加后也是镜像
+                var finals = new HashSet<GridTransform>();
+                topo.FinalTransforms(ruleIndex, finals);
+                if (rule.forward.entries.Count == 0 && finals.Any(t => !t.mirror)) Add(IssueLevel.Warning, "正向输出Prefab列表为空");
+                if (rule.mirror.entries.Count == 0 && finals.Any(t => t.mirror))
+                    Add(IssueLevel.Warning, rule.AnyMirror
+                        ? "勾选了镜像角度，但镜像Prefab列表为空：镜像角度命中时不会输出"
+                        : "父规则有镜像角度，叠加后为镜像时使用本规则的镜像Prefab，但列表为空：这些角度命中时不会输出");
+            }
+
+            // 子规则在继承的格子上写的条件不生效
+            var inherited = new CellCondition[TopoGrid.CellCount];
+            topo.InheritedCells(ruleIndex, inherited);
+            for (int i = 0; i < TopoGrid.CellCount; i++)
+                if (inherited[i] != null && rule.cells[i].type != CellCondType.Ignore)
+                    Add(IssueLevel.Warning, $"{TopoGrid.CellName(i)}：由父规则决定，本规则在这一格的条件不生效");
 
             void CheckEntries(OutputGroup g, string name)
             {
@@ -123,7 +145,10 @@ namespace TerrainEditor.EditorTools
                 }
             }
 
-            var dup = FindDuplicateTransforms(rule);
+            // 子规则只判定自己加的条件（继承的条件已由父规则在它的角度上判定）
+            var own = new List<CellCondition>();
+            for (int i = 0; i < TopoGrid.CellCount; i++) own.Add(inherited[i] != null ? new CellCondition() : rule.cells[i]);
+            var dup = FindDuplicateTransforms(new TopoRule { rotations = rule.rotations, mirrorRotations = rule.mirrorRotations, cells = own });
             if (dup != null) Add(IssueLevel.Warning, dup);
         }
 

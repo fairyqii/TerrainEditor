@@ -138,14 +138,20 @@ namespace TerrainEditor
     // ====================================================================== 规则
 
     /// <summary>
-    /// 一条拓扑规则。所有生效的规则都会参与判定，每条命中的规则（每个命中的角度）都会输出。
+    /// 一条拓扑规则。规则可以有子规则：列表中紧跟在一条规则后面、层级（depth）更深的规则都是它的子规则。
+    /// 有子规则的规则只作为条件，不输出 Prefab；子规则继承父规则的全部格子条件（不能改动），在此基础上增加条件。
+    /// 子规则的角度叠加在父规则命中的角度上：父规则每命中一个角度，就把子规则勾选的角度全部判定一遍。
     /// </summary>
     [Serializable]
     public class TopoRule
     {
         public string name = "";
-        /// <summary>隐藏后规则不生效</summary>
+        /// <summary>隐藏后规则不生效（连同子规则）</summary>
         public bool hidden;
+        /// <summary>层级：0 = 顶层，1 = 子规则，2 = 子规则的子规则…</summary>
+        public int depth;
+        /// <summary>子规则的判定方式：false = 平级（全部判定），true = 顺序（从上到下，一条满足后同级其后的不再判定）</summary>
+        public bool childrenInOrder;
 
         /// <summary>正向旋转判定：下标 0=0°(原始) 1=90° 2=180° 3=270°</summary>
         public bool[] rotations = { true, false, false, false };
@@ -157,7 +163,7 @@ namespace TerrainEditor
 
         /// <summary>正向 Prefab 输出</summary>
         public OutputGroup forward = new OutputGroup();
-        /// <summary>镜像 Prefab 输出（为空时使用正向 Prefab 沿 X 轴翻转）</summary>
+        /// <summary>镜像 Prefab 输出（镜像角度命中时使用；为空时不输出）</summary>
         public OutputGroup mirror = new OutputGroup();
 
         public TopoRule()
@@ -240,6 +246,9 @@ namespace TerrainEditor
         public string desc = "";
         /// <summary>变体：所有规则都未命中时，改用该ID（资产ID）进行绘制。0=无变体</summary>
         public int variantId;
+        /// <summary>顶层规则的判定方式：false = 平级（全部判定），true = 顺序（从上到下，一条满足后其后的不再判定）</summary>
+        public bool rulesInOrder;
+        /// <summary>规则列表（按层级展开的树：子规则紧跟在父规则后面，depth 比父规则大 1）</summary>
         public List<TopoRule> rules = new List<TopoRule>();
 
         /// <summary>编辑器内部：文件加载时的路径</summary>
@@ -254,6 +263,77 @@ namespace TerrainEditor
             {
                 rules[i] ??= new TopoRule();
                 rules[i].Sanitize();
+                // 层级只能比上一条多 1：第一条为 0，不能凭空出现孙规则
+                int max = i == 0 ? 0 : rules[i - 1].depth + 1;
+                rules[i].depth = Mathf.Clamp(rules[i].depth, 0, max);
+            }
+        }
+
+        // ------------------------------------------------------------ 规则树
+
+        /// <summary>规则 i 连同全部子孙规则之后的位置（不包含）</summary>
+        public int SubtreeEnd(int i)
+        {
+            int d = rules[i].depth, j = i + 1;
+            while (j < rules.Count && rules[j].depth > d) j++;
+            return j;
+        }
+
+        public bool HasChildren(int i) => i >= 0 && i + 1 < rules.Count && rules[i + 1].depth > rules[i].depth;
+
+        /// <summary>父规则的位置；顶层规则返回 -1</summary>
+        public int ParentIndex(int i)
+        {
+            int d = rules[i].depth;
+            for (int j = i - 1; j >= 0; j--)
+                if (rules[j].depth < d) return j;
+            return -1;
+        }
+
+        /// <summary>规则 i 所在这一级的判定方式（顶层看 rulesInOrder，子规则看父规则的 childrenInOrder）</summary>
+        public bool GroupInOrder(int i)
+        {
+            int p = ParentIndex(i);
+            return p < 0 ? rulesInOrder : rules[p].childrenInOrder;
+        }
+
+        /// <summary>
+        /// 规则 i 最终会在哪些角度上判定 / 输出：祖先命中的角度与自己勾选的角度逐级叠加。
+        /// 例：父规则勾了镜像、子规则只勾正向 → 子规则也会得到镜像角度（使用子规则的镜像 Prefab）
+        /// </summary>
+        public void FinalTransforms(int i, HashSet<GridTransform> result)
+        {
+            var chain = new List<int>();
+            for (int p = i; p >= 0; p = ParentIndex(p)) chain.Insert(0, p);
+            result.Clear();
+            result.Add(GridTransform.Identity);
+            var next = new HashSet<GridTransform>();
+            foreach (int r in chain)
+            {
+                next.Clear();
+                for (int k = 0; k < 8; k++)
+                {
+                    var t = GridTransform.FromIndex(k);
+                    if (!rules[r].IsTransformEnabled(t)) continue;
+                    foreach (var s in result) next.Add(GridTransform.Compose(s, t));
+                }
+                result.Clear();
+                result.UnionWith(next);
+            }
+        }
+
+        /// <summary>
+        /// 继承的条件：所有祖先规则的格子条件（越靠上的祖先优先），没有继承的格子为 null。
+        /// 子规则不能改动这些格子。
+        /// </summary>
+        public void InheritedCells(int i, CellCondition[] result)
+        {
+            for (int c = 0; c < TopoGrid.CellCount; c++) result[c] = null;
+            for (int p = ParentIndex(i); p >= 0; p = ParentIndex(p))
+            {
+                var cells = rules[p].cells;
+                for (int c = 0; c < TopoGrid.CellCount; c++)
+                    if (cells[c].type != CellCondType.Ignore) result[c] = cells[c];
             }
         }
     }
@@ -310,6 +390,14 @@ namespace TerrainEditor
         }
 
         public static GridTransform FromIndex(int i) => new GridTransform(i & 3, i >= 4);
+        public static readonly GridTransform Identity = new GridTransform(0, false);
+
+        /// <summary>
+        /// 叠加：先做 inner（子规则自己的角度），再做 outer（父规则命中的角度）。
+        /// 例：父 90° + 子 0° = 90°；父 90° + 子 90° = 180°；父镜像时子规则的旋转方向随之反向。
+        /// </summary>
+        public static GridTransform Compose(GridTransform outer, GridTransform inner) =>
+            new GridTransform(outer.mirror ? outer.rot - inner.rot : outer.rot + inner.rot, outer.mirror != inner.mirror);
         public int Index => (mirror ? 4 : 0) + (rot & 3);
         public float AngleY => (rot & 3) * 90f;
 

@@ -86,8 +86,6 @@ namespace TerrainEditor.EditorTools
         void OnReloaded()
         {
             m_Undo.Clear();
-            m_RuleList = null;
-            m_RuleListSource = null;
             m_Issues = null;
             Repaint();
         }

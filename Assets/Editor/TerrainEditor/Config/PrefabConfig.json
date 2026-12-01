@@ -179,7 +179,7 @@
         {
             "prefabId": 17,
             "name": "SM_Ground_Triangle",
-            "path": "Assets/GameResources/SceneArt/SceneModel/Ground/Prefab/SM_Ground_Triangle.prefab",
+            "path": "Assets/GameResources/SceneArt/SceneModel/Ground/SM_Ground_Triangle.prefab",
             "guid": "b5d0ad73866e3474e863b838e7ab582e",
             "offset": {
                 "x": 0.0,
@@ -322,7 +322,7 @@
         {
             "prefabId": 30,
             "name": "SM_Ground_Square",
-            "path": "Assets/GameResources/SceneArt/SceneModel/Ground/Prefab/SM_Ground_Square.prefab",
+            "path": "Assets/GameResources/SceneArt/SceneModel/Ground/SM_Ground_Square.prefab",
             "guid": "4d2fcf1448541a642b8feae63d917f8e",
             "offset": {
                 "x": 0.0,

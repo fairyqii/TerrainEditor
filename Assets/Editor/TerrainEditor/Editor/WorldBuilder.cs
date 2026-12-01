@@ -334,10 +334,9 @@ namespace TerrainEditor.EditorTools
 
                 var rot = Quaternion.Euler(0, o.rotY, 0);
                 var scale = prefab.transform.localScale;
-                if (o.flipX) scale.x = -scale.x;
                 var pivotFix = Vector3.zero;
                 var pe = o.prefabId > 0 ? db.GetPrefab(o.prefabId) : null;
-                if (pe != null) pivotFix = rot * Vector3.Scale(pe.offset, o.flipX ? new Vector3(-1, 1, 1) : Vector3.one);
+                if (pe != null) pivotFix = rot * pe.offset;
 
                 var t = go.transform;
                 t.localPosition = basePos + o.localPos + pivotFix;
@@ -393,7 +392,7 @@ namespace TerrainEditor.EditorTools
             {
                 sb.Append('|').Append(o.prefabId).Append(',').Append(o.prefabPath)
                     .Append(',').Append(o.localPos.x.ToString("F3")).Append(',').Append(o.localPos.y.ToString("F3")).Append(',').Append(o.localPos.z.ToString("F3"))
-                    .Append(',').Append(o.rotY.ToString("F1")).Append(',').Append(o.flipX ? 1 : 0)
+                    .Append(',').Append(o.rotY.ToString("F1"))
                     .Append(',').Append(o.material);
                 if (o.slotMaterials != null) sb.Append(',').Append(string.Join(";", o.slotMaterials));
                 if (o.prefabId > 0)

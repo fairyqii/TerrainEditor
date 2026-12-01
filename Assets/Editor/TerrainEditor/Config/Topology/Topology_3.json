@@ -3,10 +3,13 @@
     "name": "地基",
     "desc": "",
     "variantId": 0,
+    "rulesInOrder": false,
     "rules": [
         {
             "name": "Square",
             "hidden": false,
+            "depth": 0,
+            "childrenInOrder": false,
             "rotations": [
                 true,
                 false,
@@ -232,6 +235,8 @@
         {
             "name": "c_Side",
             "hidden": false,
+            "depth": 0,
+            "childrenInOrder": false,
             "rotations": [
                 true,
                 true,
@@ -309,13 +314,6 @@
                     "sets": []
                 },
                 {
-                    "type": 0,
-                    "field": 0,
-                    "scope": 0,
-                    "values": [],
-                    "sets": []
-                },
-                {
                     "type": 4,
                     "field": 0,
                     "scope": 0,
@@ -341,13 +339,6 @@
                     "sets": []
                 },
                 {
-                    "type": 0,
-                    "field": 0,
-                    "scope": 0,
-                    "values": [],
-                    "sets": []
-                },
-                {
                     "type": 4,
                     "field": 0,
                     "scope": 0,
@@ -355,6 +346,20 @@
                     "sets": [
                         3
                     ]
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
                 },
                 {
                     "type": 0,
@@ -463,6 +468,8 @@
         {
             "name": "MLR_Side",
             "hidden": false,
+            "depth": 0,
+            "childrenInOrder": false,
             "rotations": [
                 true,
                 true,
@@ -704,6 +711,8 @@
         {
             "name": "ICLR_Side",
             "hidden": false,
+            "depth": 0,
+            "childrenInOrder": false,
             "rotations": [
                 true,
                 true,
@@ -933,6 +942,8 @@
         {
             "name": "MLR_Side_withCity",
             "hidden": false,
+            "depth": 0,
+            "childrenInOrder": false,
             "rotations": [
                 true,
                 true,

@@ -93,9 +93,8 @@ namespace TerrainEditor.EditorTools
                 var r = Quaternion.Euler(0, o.rotY, 0);
                 var pivotFix = Vector3.zero;
                 var pe = o.prefabId > 0 ? db.GetPrefab(o.prefabId) : null;
-                if (pe != null) pivotFix = r * Vector3.Scale(pe.offset, o.flipX ? new Vector3(-1, 1, 1) : Vector3.one);
-                var flip = o.flipX ? Matrix4x4.Scale(new Vector3(-1, 1, 1)) : Matrix4x4.identity;
-                var placement = mapMatrix * Matrix4x4.TRS(basePos + o.localPos + pivotFix, r, Vector3.one) * flip;
+                if (pe != null) pivotFix = r * pe.offset;
+                var placement = mapMatrix * Matrix4x4.TRS(basePos + o.localPos + pivotFix, r, Vector3.one);
                 foreach (var p in PartsOf(prefab))
                     for (int s = 0; s < p.subMeshCount; s++)
                         Graphics.DrawMesh(p.mesh, placement * p.local, Mat, 0, camera, s, s_Block, ShadowCastingMode.Off, false);
