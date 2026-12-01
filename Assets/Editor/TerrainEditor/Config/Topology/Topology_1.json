@@ -223,7 +223,8 @@
                         "materialGuid": "77c301d6e91acaa48ab1bdc753bca2cb",
                         "useOffset": false,
                         "offsetY": 0.0,
-                        "tileFace": true
+                        "tileFace": true,
+                        "tileId": 500002
                     }
                 ]
             },
@@ -459,7 +460,8 @@
                         "materialGuid": "",
                         "useOffset": false,
                         "offsetY": 0.0,
-                        "tileFace": false
+                        "tileFace": false,
+                        "tileId": 0
                     }
                 ]
             },
@@ -695,7 +697,8 @@
                         "materialGuid": "",
                         "useOffset": false,
                         "offsetY": 0.0,
-                        "tileFace": false
+                        "tileFace": false,
+                        "tileId": 0
                     }
                 ]
             },
@@ -709,7 +712,8 @@
                         "materialGuid": "",
                         "useOffset": false,
                         "offsetY": 0.0,
-                        "tileFace": false
+                        "tileFace": false,
+                        "tileId": 0
                     }
                 ]
             }
@@ -939,7 +943,8 @@
                         "materialGuid": "",
                         "useOffset": false,
                         "offsetY": 0.0,
-                        "tileFace": false
+                        "tileFace": false,
+                        "tileId": 0
                     }
                 ]
             },
@@ -953,7 +958,8 @@
                         "materialGuid": "",
                         "useOffset": false,
                         "offsetY": 0.0,
-                        "tileFace": false
+                        "tileFace": false,
+                        "tileId": 0
                     }
                 ]
             }
@@ -1180,7 +1186,8 @@
                         "materialGuid": "",
                         "useOffset": false,
                         "offsetY": 0.0,
-                        "tileFace": false
+                        "tileFace": false,
+                        "tileId": 0
                     }
                 ]
             },
@@ -1411,7 +1418,8 @@
                         "materialGuid": "",
                         "useOffset": false,
                         "offsetY": 0.0,
-                        "tileFace": false
+                        "tileFace": false,
+                        "tileId": 0
                     }
                 ]
             },
@@ -1644,7 +1652,8 @@
                         "materialGuid": "",
                         "useOffset": false,
                         "offsetY": 0.0,
-                        "tileFace": false
+                        "tileFace": false,
+                        "tileId": 0
                     }
                 ]
             },
@@ -1658,7 +1667,8 @@
                         "materialGuid": "",
                         "useOffset": false,
                         "offsetY": 0.0,
-                        "tileFace": false
+                        "tileFace": false,
+                        "tileId": 0
                     }
                 ]
             }
@@ -1888,7 +1898,8 @@
                         "materialGuid": "",
                         "useOffset": false,
                         "offsetY": 0.0,
-                        "tileFace": false
+                        "tileFace": false,
+                        "tileId": 0
                     }
                 ]
             },
@@ -1902,7 +1913,8 @@
                         "materialGuid": "",
                         "useOffset": false,
                         "offsetY": 0.0,
-                        "tileFace": false
+                        "tileFace": false,
+                        "tileId": 0
                     }
                 ]
             }
@@ -2129,7 +2141,8 @@
                         "materialGuid": "",
                         "useOffset": false,
                         "offsetY": 0.0,
-                        "tileFace": false
+                        "tileFace": false,
+                        "tileId": 0
                     }
                 ]
             },

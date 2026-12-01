@@ -219,11 +219,12 @@
                     {
                         "prefabId": 2,
                         "weight": 1.0,
-                        "material": "Assets/GameResources/SceneArt/SceneModel/Terrain/Mountain/Material/M_Terrain_Mountain_T.mat",
-                        "materialGuid": "77c301d6e91acaa48ab1bdc753bca2cb",
+                        "material": "",
+                        "materialGuid": "",
                         "useOffset": false,
                         "offsetY": 0.0,
-                        "tileFace": true
+                        "tileFace": true,
+                        "tileId": 500002
                     }
                 ]
             },
@@ -324,11 +325,10 @@
                     "type": 4,
                     "field": 0,
                     "scope": 0,
-                    "values": [
-                        300001,
-                        300003
-                    ],
-                    "sets": []
+                    "values": [],
+                    "sets": [
+                        6
+                    ]
                 },
                 {
                     "type": 0,
@@ -456,7 +456,8 @@
                         "materialGuid": "",
                         "useOffset": false,
                         "offsetY": 0.0,
-                        "tileFace": false
+                        "tileFace": false,
+                        "tileId": 0
                     }
                 ]
             },
@@ -688,7 +689,8 @@
                         "materialGuid": "",
                         "useOffset": false,
                         "offsetY": 0.0,
-                        "tileFace": false
+                        "tileFace": false,
+                        "tileId": 0
                     }
                 ]
             },
@@ -782,11 +784,10 @@
                     "type": 4,
                     "field": 0,
                     "scope": 0,
-                    "values": [
-                        300001,
-                        300003
-                    ],
-                    "sets": []
+                    "values": [],
+                    "sets": [
+                        6
+                    ]
                 },
                 {
                     "type": 0,
@@ -806,11 +807,10 @@
                     "type": 4,
                     "field": 0,
                     "scope": 0,
-                    "values": [
-                        300001,
-                        300003
-                    ],
-                    "sets": []
+                    "values": [],
+                    "sets": [
+                        6
+                    ]
                 },
                 {
                     "type": 0,
@@ -921,7 +921,8 @@
                         "materialGuid": "",
                         "useOffset": false,
                         "offsetY": 0.0,
-                        "tileFace": false
+                        "tileFace": false,
+                        "tileId": 0
                     }
                 ]
             },
@@ -1157,7 +1158,8 @@
                         "materialGuid": "",
                         "useOffset": false,
                         "offsetY": 0.0,
-                        "tileFace": false
+                        "tileFace": false,
+                        "tileId": 0
                     }
                 ]
             },
@@ -1171,7 +1173,8 @@
                         "materialGuid": "",
                         "useOffset": false,
                         "offsetY": 0.0,
-                        "tileFace": false
+                        "tileFace": false,
+                        "tileId": 0
                     }
                 ]
             }
@@ -1268,11 +1271,10 @@
                     "type": 4,
                     "field": 0,
                     "scope": 0,
-                    "values": [
-                        300001,
-                        300003
-                    ],
-                    "sets": []
+                    "values": [],
+                    "sets": [
+                        6
+                    ]
                 },
                 {
                     "type": 0,
@@ -1397,7 +1399,8 @@
                         "materialGuid": "",
                         "useOffset": false,
                         "offsetY": 0.0,
-                        "tileFace": false
+                        "tileFace": false,
+                        "tileId": 0
                     }
                 ]
             },
@@ -1629,7 +1632,8 @@
                         "materialGuid": "",
                         "useOffset": false,
                         "offsetY": 0.0,
-                        "tileFace": false
+                        "tileFace": false,
+                        "tileId": 0
                     }
                 ]
             },
@@ -1723,11 +1727,10 @@
                     "type": 4,
                     "field": 0,
                     "scope": 0,
-                    "values": [
-                        300001,
-                        300003
-                    ],
-                    "sets": []
+                    "values": [],
+                    "sets": [
+                        6
+                    ]
                 },
                 {
                     "type": 0,
@@ -1747,11 +1750,10 @@
                     "type": 4,
                     "field": 0,
                     "scope": 0,
-                    "values": [
-                        300001,
-                        300003
-                    ],
-                    "sets": []
+                    "values": [],
+                    "sets": [
+                        6
+                    ]
                 },
                 {
                     "type": 0,
@@ -1862,7 +1864,8 @@
                         "materialGuid": "",
                         "useOffset": false,
                         "offsetY": 0.0,
-                        "tileFace": false
+                        "tileFace": false,
+                        "tileId": 0
                     }
                 ]
             },
@@ -2098,7 +2101,8 @@
                         "materialGuid": "",
                         "useOffset": false,
                         "offsetY": 0.0,
-                        "tileFace": false
+                        "tileFace": false,
+                        "tileId": 0
                     }
                 ]
             },
@@ -2112,7 +2116,8 @@
                         "materialGuid": "",
                         "useOffset": false,
                         "offsetY": 0.0,
-                        "tileFace": false
+                        "tileFace": false,
+                        "tileId": 0
                     }
                 ]
             }

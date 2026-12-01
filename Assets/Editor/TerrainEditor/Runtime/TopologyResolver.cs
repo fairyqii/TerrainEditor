@@ -23,6 +23,8 @@ namespace TerrainEditor
         public string material;
         /// <summary>地砖面：所在格铺了普通地砖时换成地砖材质</summary>
         public bool tileFace;
+        /// <summary>地砖面的关联地砖ID（绘制地形时自动铺上）</summary>
+        public int tileId;
         /// <summary>按材质槽赋予的材质（特殊地砖用）；null 或某项为空 = 该槽保持默认材质</summary>
         public string[] slotMaterials;
     }
@@ -62,12 +64,14 @@ namespace TerrainEditor
 
         /// <summary>
         /// 这一格应放的ID：自身拓扑有规则命中（或没有拓扑）→ 自身；没有命中 → 沿变体链找第一个有规则命中的ID；
-        /// 都没有命中且变体为空 → 0，表示这一格不发生任何改变
+        /// 都没有命中且变体为空 → 0，表示这一格不发生任何改变。
+        /// 普通地砖（填了材质）总是可以放：它的拓扑只是额外生成 Prefab（如包边），不影响铺设
         /// </summary>
         public static int PlaceableId(TopoDatabase db, ITopoWorldQuery world, Vector3Int cell, int assetId)
         {
             var origin = db.GetAsset(assetId);
             if (origin == null) return 0;
+            if (origin.IsTile && origin.HasMaterial) return assetId;
             var visited = new HashSet<int>();
             for (var a = origin; a != null && visited.Add(a.id); )
             {
@@ -114,7 +118,8 @@ namespace TerrainEditor
         /// 地砖材质：
         /// - 勾了「地砖面」的输出：所在格铺了普通地砖（填了材质）→ 换成该地砖的材质；
         ///   铺了特殊地砖 → 不生成（由特殊地砖的模型代替，避免两层面片重叠）
-        /// - 特殊地砖（地砖未填材质）的模型：材质槽0 = 上+左两格地砖材质相同时的材质，材质槽1 = 右+下；随摆放旋转
+        /// - 特殊地砖（地砖未填材质）的模型：材质槽0 = 上+左两格地砖材质相同时的材质，材质槽1 = 右+下；随摆放旋转。
+        ///   材质槽按模型中网格的顺序编号：第一个网格（FBX）为槽0，第二个为槽1（一个网格有多个材质时依次编号）
         /// </summary>
         static void ApplyTileMaterials(TopoDatabase db, ITopoWorldQuery world, Vector3Int cell, AssetRow self, int placeRot, List<TopoOutput> outputs)
         {
@@ -148,13 +153,42 @@ namespace TerrainEditor
         }
 
         /// <summary>地砖只能铺在输出了「地砖面」的地形上（水地形等没勾地砖面的不能铺）</summary>
-        public static bool CanLayTile(TopoDatabase db, ITopoWorldQuery world, Vector3Int cell)
+        public static bool CanLayTile(TopoDatabase db, ITopoWorldQuery world, Vector3Int cell) => TileFaceOf(db, world, cell, out _);
+
+        /// <summary>
+        /// 这一格地形的地砖面：返回是否有地砖面输出；tileId = 地形自己拓扑中地砖面的关联地砖ID（没有为 0）。
+        /// 关联地砖不沿变体链继承：斜边地形没有填关联地砖时，不会使用方地形的关联地砖
+        /// </summary>
+        public static bool TileFaceOf(TopoDatabase db, ITopoWorldQuery world, Vector3Int cell, out int tileId)
         {
-            int terrain = world.GetAssetAt(cell, TerrainSlot);
-            if (terrain == 0) return false;
-            ResolveOutputs(db, world, cell, terrain, 0, s_TmpOutputs, null);
+            tileId = 0;
+            var terrain = db.GetAsset(world.GetAssetAt(cell, TerrainSlot));
+            if (terrain == null) return false;
+            var topo = terrain.topologyId > 0 ? db.GetTopology(terrain.topologyId) : null;
+            s_TmpOutputs.Clear();
+            bool own = topo != null && EvaluateTopology(db, world, cell, terrain.id, terrain.Slot, topo, s_TmpOutputs, null);
+            if (!own) ResolveOutputs(db, world, cell, terrain.id, 0, s_TmpOutputs, null); // 只用来判断有没有地砖面
+            bool face = false;
             foreach (var o in s_TmpOutputs)
-                if (o.tileFace) return true;
+            {
+                if (!o.tileFace) continue;
+                face = true;
+                if (own && tileId == 0 && o.tileId > 0) tileId = o.tileId;
+            }
+            return face;
+        }
+
+        /// <summary>地砖是不是这种地形自己的关联地砖（只看地形自己的拓扑，不看变体）</summary>
+        public static bool IsDefaultTileOf(TopoDatabase db, int terrainId, int tileId)
+        {
+            var a = db.GetAsset(terrainId);
+            var topo = a != null && a.topologyId > 0 ? db.GetTopology(a.topologyId) : null;
+            if (topo == null) return false;
+            foreach (var r in topo.rules)
+            {
+                foreach (var e in r.forward.entries) if (e.tileFace && e.tileId == tileId) return true;
+                foreach (var e in r.mirror.entries) if (e.tileFace && e.tileId == tileId) return true;
+            }
             return false;
         }
 
@@ -455,6 +489,7 @@ namespace TerrainEditor
                 rotY = t.AngleY,
                 material = e.HasMaterial ? e.material : null,
                 tileFace = e.tileFace,
+                tileId = e.tileFace ? e.tileId : 0,
             });
         }
 

@@ -113,6 +113,8 @@ namespace TerrainEditor
         public float offsetY;
         /// <summary>地砖面：这一格铺了普通地砖时，把该 Prefab 的材质换成地砖材质（例如地形顶面的通用片）</summary>
         public bool tileFace;
+        /// <summary>关联地砖ID（地砖面用）：绘制地形时，这一格自动铺上该地砖（如草地地形 = 草地地形 + 草地地砖）。0 = 不自动铺</summary>
+        public int tileId;
 
         public bool HasMaterial => !string.IsNullOrEmpty(material);
         public float OffsetY => useOffset ? offsetY : 0f;

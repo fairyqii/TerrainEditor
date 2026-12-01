@@ -1103,6 +1103,27 @@ namespace TerrainEditor.EditorTools
             e.tileFace = GUILayout.Toggle(e.tileFace, new GUIContent("地砖面",
                 "勾选：这一格铺了普通地砖时，把该 Prefab 的材质换成地砖的材质（例如地形顶面的通用片）。\n" +
                 "地砖只能铺在输出了「地砖面」的地形上，例如水地形不勾，就不能铺地砖。"), GUILayout.Width(64));
+            if (e.tileFace)
+            {
+                // 关联地砖：绘制地形时这一格自动铺上该地砖（地形 = 地形 + 地砖），材质和地砖拓扑随之更新
+                var tile = e.tileId > 0 ? db.GetAsset(e.tileId) : null;
+                bool bad = e.tileId > 0 && (tile == null || !tile.IsTile);
+                GUILayout.Label(new GUIContent("关联地砖", "绘制地形时，这一格自动铺上该地砖（如草地地形 = 草地地形 + 草地地砖）。\n" +
+                                                        "地砖面使用地砖的材质，地砖的拓扑同时更新。0 = 不自动铺"), GUILayout.Width(52));
+                var oldBg = GUI.backgroundColor;
+                if (bad) GUI.backgroundColor = new Color(1f, 0.45f, 0.45f);
+                e.tileId = Mathf.Max(0, EditorGUILayout.DelayedIntField(e.tileId, GUILayout.Width(64)));
+                GUI.backgroundColor = oldBg;
+                var pr = GUILayoutUtility.GetRect(new GUIContent("…"), EditorStyles.miniButton, GUILayout.Width(22));
+                if (GUI.Button(pr, "…", EditorStyles.miniButton))
+                {
+                    var target = e;
+                    var items = PickerPopup.AssetItems().Where(it => db.GetAsset(it.id)?.IsTile == true).ToList();
+                    PickerPopup.Show(pr, "关联地砖", items, false, new[] { e.tileId },
+                        list => { if (list.Count > 0) target.tileId = list[0]; }, null, this);
+                }
+                GUILayout.Label(bad ? (tile == null ? "不在资产表中" : "不是地砖") : tile != null ? tile.name : "", TEGUI.SmallGray);
+            }
             GUILayout.FlexibleSpace();
             EditorGUILayout.EndHorizontal();
             EditorGUILayout.EndVertical();

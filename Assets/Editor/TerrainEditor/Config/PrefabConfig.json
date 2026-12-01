@@ -450,6 +450,138 @@
                 "y": 0.0,
                 "z": 0.0
             }
+        },
+        {
+            "prefabId": 42,
+            "name": "SM_Ground_CityEdge_C",
+            "path": "Assets/GameResources/SceneArt/SceneModel/Ground/City/Prefab/SM_Ground_CityEdge_C.prefab",
+            "guid": "f6f75236babbf9145b53358c99359c4e",
+            "offset": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            }
+        },
+        {
+            "prefabId": 43,
+            "name": "SM_Ground_CityEdge_ICL",
+            "path": "Assets/GameResources/SceneArt/SceneModel/Ground/City/Prefab/SM_Ground_CityEdge_ICL.prefab",
+            "guid": "1421679e027cc2140ae41a927f9cd306",
+            "offset": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            }
+        },
+        {
+            "prefabId": 44,
+            "name": "SM_Ground_CityEdge_ICR",
+            "path": "Assets/GameResources/SceneArt/SceneModel/Ground/City/Prefab/SM_Ground_CityEdge_ICR.prefab",
+            "guid": "c2c42e3ff0651d941b56211315a4a9a9",
+            "offset": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            }
+        },
+        {
+            "prefabId": 45,
+            "name": "SM_Ground_CityEdge_ML",
+            "path": "Assets/GameResources/SceneArt/SceneModel/Ground/City/Prefab/SM_Ground_CityEdge_ML.prefab",
+            "guid": "0a46a402a0d4b824e9c97fdebe299ca4",
+            "offset": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            }
+        },
+        {
+            "prefabId": 46,
+            "name": "SM_Ground_CityEdge_MR",
+            "path": "Assets/GameResources/SceneArt/SceneModel/Ground/City/Prefab/SM_Ground_CityEdge_MR.prefab",
+            "guid": "2edc5b6dce30586438f25fe97fd198e0",
+            "offset": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            }
+        },
+        {
+            "prefabId": 47,
+            "name": "SM_Ground_CityEdge_NL",
+            "path": "Assets/GameResources/SceneArt/SceneModel/Ground/City/Prefab/SM_Ground_CityEdge_NL.prefab",
+            "guid": "cffae0bada4180047972743ed8326394",
+            "offset": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            }
+        },
+        {
+            "prefabId": 48,
+            "name": "SM_Ground_CityEdge_NR",
+            "path": "Assets/GameResources/SceneArt/SceneModel/Ground/City/Prefab/SM_Ground_CityEdge_NR.prefab",
+            "guid": "bdd5bb0f2b2a85841958dffd9825af2a",
+            "offset": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            }
+        },
+        {
+            "prefabId": 49,
+            "name": "SM_Ground_CityEdge_ZC",
+            "path": "Assets/GameResources/SceneArt/SceneModel/Ground/City/Prefab/SM_Ground_CityEdge_ZC.prefab",
+            "guid": "c7f3e0a0c7d64784da7734f9cfeb6faf",
+            "offset": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            }
+        },
+        {
+            "prefabId": 50,
+            "name": "SM_Ground_CityEdge_ZL",
+            "path": "Assets/GameResources/SceneArt/SceneModel/Ground/City/Prefab/SM_Ground_CityEdge_ZL.prefab",
+            "guid": "c017e9dba66dea242bd522cb71b3bb63",
+            "offset": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            }
+        },
+        {
+            "prefabId": 51,
+            "name": "SM_Ground_CityEdge_ZR",
+            "path": "Assets/GameResources/SceneArt/SceneModel/Ground/City/Prefab/SM_Ground_CityEdge_ZR.prefab",
+            "guid": "608e8f4f29926514ca93c176e5286522",
+            "offset": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            }
+        },
+        {
+            "prefabId": 52,
+            "name": "SM_Ground_CityEdge_IZL",
+            "path": "Assets/GameResources/SceneArt/SceneModel/Ground/City/Prefab/SM_Ground_CityEdge_IZL.prefab",
+            "guid": "b8366fc0a2811f94cb9603aeaded2c76",
+            "offset": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            }
+        },
+        {
+            "prefabId": 53,
+            "name": "SM_Ground_CityEdge_IZR",
+            "path": "Assets/GameResources/SceneArt/SceneModel/Ground/City/Prefab/SM_Ground_CityEdge_IZR.prefab",
+            "guid": "98f6dc860f0a468488b94e8f3fc20c11",
+            "offset": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            }
         }
     ]
 }

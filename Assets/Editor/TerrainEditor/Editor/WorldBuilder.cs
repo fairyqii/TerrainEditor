@@ -205,12 +205,42 @@ namespace TerrainEditor.EditorTools
                     if (id == 0 || id == p.assetId) continue; // 不变
                     var v = db.GetAsset(id);
                     if (!tried.Add((c, v.id)) || !map.CanPlace(db, c, v, p.rot, null)) continue;
-                    int rot = p.rot;
+                    int rot = p.rot, oldId = p.assetId;
                     map.Remove(p, changedCells);
                     map.Place(db, c, v, rot, false, changedCells);
+                    if (s == TerrainSlot) SyncTile(map, db, c, oldId, changedCells);
                     EnqueueAround(c);
                 }
             }
+        }
+
+        static readonly int TerrainSlot = TEDefine.SlotOfType1((int)ObjectType1.Terrain);
+        static readonly int TileSlot = TEDefine.SlotOfType1((int)ObjectType1.Tile);
+
+        /// <summary>
+        /// 地形变化后同步这一格的地砖（地形 = 地形 + 关联地砖，地形也可以没有关联地砖）：
+        /// - 没有地形，或地形没有地砖面（如水）→ 删除这一格的地砖
+        /// - 原地形的关联地砖 → 换成新地形的关联地砖；新地形没有关联地砖时删除
+        /// - 手动铺的其它地砖保留；空的格子铺上新地形的关联地砖
+        /// oldTerrainId：变化前的地形（新画的格子为 0）。被修改的格子追加到 changedCells
+        /// </summary>
+        public static void SyncTile(TopoWorldMap map, TopoDatabase db, Vector3Int cell, int oldTerrainId, List<Vector3Int> changedCells)
+        {
+            var tile = map.GetAnchor(cell, TileSlot);
+            int tileId = 0;
+            bool hasFace = map.GetAnchor(cell, TerrainSlot) != null && TopologyResolver.TileFaceOf(db, map, cell, out tileId);
+            if (!hasFace)
+            {
+                if (tile != null) map.Remove(tile, changedCells);
+                return;
+            }
+            if (tile != null)
+            {
+                if (tile.assetId == tileId || !TopologyResolver.IsDefaultTileOf(db, oldTerrainId, tile.assetId)) return; // 相同 / 手动铺的地砖保留
+                map.Remove(tile, changedCells);
+            }
+            var assoc = tileId > 0 ? db.GetAsset(tileId) : null;
+            if (assoc != null && assoc.IsTile) map.Place(db, cell, assoc, 0, true, changedCells);
         }
 
         /// <summary>刷新全部物体；force=true 时销毁重建所有实例</summary>
@@ -370,15 +400,17 @@ namespace TerrainEditor.EditorTools
         {
             var all = TEDB.LoadMaterial(o.material);
             if (all == null && o.slotMaterials == null) return;
+            // 材质槽按模型中网格的顺序编号：第一个网格（FBX）为槽0，第二个为槽1；一个网格有多个材质时依次编号
+            int slot = 0;
             foreach (var r in go.GetComponentsInChildren<Renderer>(true))
             {
                 if (!(r is MeshRenderer) && !(r is SkinnedMeshRenderer)) continue;
                 var mats = r.sharedMaterials;
-                for (int i = 0; i < mats.Length; i++)
+                for (int i = 0; i < mats.Length; i++, slot++)
                 {
                     if (all != null) mats[i] = all;
-                    var slot = o.slotMaterials != null && i < o.slotMaterials.Length ? TEDB.LoadMaterial(o.slotMaterials[i]) : null;
-                    if (slot != null) mats[i] = slot;
+                    var m = o.slotMaterials != null && slot < o.slotMaterials.Length ? TEDB.LoadMaterial(o.slotMaterials[slot]) : null;
+                    if (m != null) mats[i] = m;
                 }
                 r.sharedMaterials = mats;
             }

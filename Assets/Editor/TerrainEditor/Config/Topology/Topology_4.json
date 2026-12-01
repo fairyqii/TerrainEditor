@@ -3,10 +3,13 @@
     "name": "斜边地基",
     "desc": "",
     "variantId": 200003,
+    "rulesInOrder": false,
     "rules": [
         {
             "name": "triangle",
             "hidden": false,
+            "depth": 0,
+            "childrenInOrder": false,
             "rotations": [
                 true,
                 true,
@@ -231,7 +234,8 @@
                         "materialGuid": "0cfe502ae34727b438449bae4f03aa75",
                         "useOffset": false,
                         "offsetY": 0.0,
-                        "tileFace": true
+                        "tileFace": true,
+                        "tileId": 0
                     }
                 ]
             },
@@ -243,6 +247,8 @@
         {
             "name": "ZRL_Side",
             "hidden": false,
+            "depth": 0,
+            "childrenInOrder": false,
             "rotations": [
                 true,
                 true,
@@ -465,7 +471,8 @@
                         "materialGuid": "",
                         "useOffset": false,
                         "offsetY": 0.0,
-                        "tileFace": false
+                        "tileFace": false,
+                        "tileId": 0
                     }
                 ]
             },
@@ -479,7 +486,8 @@
                         "materialGuid": "",
                         "useOffset": false,
                         "offsetY": 0.0,
-                        "tileFace": false
+                        "tileFace": false,
+                        "tileId": 0
                     }
                 ]
             }
@@ -487,6 +495,8 @@
         {
             "name": "NLR_Side",
             "hidden": false,
+            "depth": 0,
+            "childrenInOrder": false,
             "rotations": [
                 true,
                 true,
@@ -564,10 +574,13 @@
                     "sets": []
                 },
                 {
-                    "type": 0,
+                    "type": 3,
                     "field": 0,
                     "scope": 0,
-                    "values": [],
+                    "values": [
+                        200004,
+                        200001
+                    ],
                     "sets": []
                 },
                 {
@@ -628,13 +641,10 @@
                     "sets": []
                 },
                 {
-                    "type": 3,
+                    "type": 0,
                     "field": 0,
                     "scope": 0,
-                    "values": [
-                        200004,
-                        200001
-                    ],
+                    "values": [],
                     "sets": []
                 },
                 {
@@ -707,13 +717,14 @@
                 "random": false,
                 "entries": [
                     {
-                        "prefabId": 38,
+                        "prefabId": 37,
                         "weight": 1.0,
                         "material": "",
                         "materialGuid": "",
                         "useOffset": false,
                         "offsetY": 0.0,
-                        "tileFace": false
+                        "tileFace": false,
+                        "tileId": 0
                     }
                 ]
             },
@@ -721,13 +732,14 @@
                 "random": false,
                 "entries": [
                     {
-                        "prefabId": 37,
+                        "prefabId": 38,
                         "weight": 1.0,
                         "material": "",
                         "materialGuid": "",
                         "useOffset": false,
                         "offsetY": 0.0,
-                        "tileFace": false
+                        "tileFace": false,
+                        "tileId": 0
                     }
                 ]
             }
@@ -735,6 +747,8 @@
         {
             "name": "IZRL_Side",
             "hidden": false,
+            "depth": 0,
+            "childrenInOrder": false,
             "rotations": [
                 true,
                 true,
@@ -960,7 +974,8 @@
                         "materialGuid": "",
                         "useOffset": false,
                         "offsetY": 0.0,
-                        "tileFace": false
+                        "tileFace": false,
+                        "tileId": 0
                     }
                 ]
             },
@@ -974,7 +989,8 @@
                         "materialGuid": "",
                         "useOffset": false,
                         "offsetY": 0.0,
-                        "tileFace": false
+                        "tileFace": false,
+                        "tileId": 0
                     }
                 ]
             }
@@ -982,6 +998,8 @@
         {
             "name": "ZC_Side",
             "hidden": false,
+            "depth": 0,
+            "childrenInOrder": false,
             "rotations": [
                 true,
                 true,
@@ -1204,7 +1222,8 @@
                         "materialGuid": "",
                         "useOffset": false,
                         "offsetY": 0.0,
-                        "tileFace": false
+                        "tileFace": false,
+                        "tileId": 0
                     }
                 ]
             },

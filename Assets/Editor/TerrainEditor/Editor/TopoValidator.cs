@@ -123,6 +123,12 @@ namespace TerrainEditor.EditorTools
                     if (g.random && e.weight <= 0) Add(IssueLevel.Warning, $"{name}Prefab {e.prefabId} 权重<=0，永远不会被随机到");
                     if (e.HasMaterial && TEDB.LoadMaterial(e.material) == null)
                         Add(IssueLevel.Error, $"{name}Prefab {e.prefabId} 的材质不存在：{e.material}");
+                    if (e.tileFace && e.tileId > 0)
+                    {
+                        var tile = db.GetAsset(e.tileId);
+                        if (tile == null) Add(IssueLevel.Error, $"{name}Prefab {e.prefabId} 的关联地砖 {e.tileId} 不在资产表中");
+                        else if (!tile.IsTile) Add(IssueLevel.Error, $"{name}Prefab {e.prefabId} 的关联地砖 {e.tileId} {tile.name} 不是地砖（一级类型应为 2）");
+                    }
                 }
             }
             CheckEntries(rule.forward, "正向");

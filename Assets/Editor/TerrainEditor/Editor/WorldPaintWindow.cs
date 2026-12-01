@@ -548,6 +548,7 @@ namespace TerrainEditor.EditorTools
             map.EnsureCache(db);
             m_LastPainted = m_HoverCell;
             var changed = new List<Vector3Int>();
+            var terrainChanged = new List<(Vector3Int cell, int oldId)>(); // 地形变化的格子（同步关联地砖用）
 
             if (erase)
             {
@@ -559,7 +560,12 @@ namespace TerrainEditor.EditorTools
                     return;
                 }
                 Undo.RecordObject(map, $"删除{TEDefine.Type1Name(asset.type1)}");
-                foreach (var c in cells) map.Remove(map.GetOwner(c, asset.Slot), changed);
+                foreach (var c in cells)
+                {
+                    var owner = map.GetOwner(c, asset.Slot);
+                    if (owner != null && asset.Slot == TerrainSlot) terrainChanged.Add((owner.Cell, owner.assetId));
+                    map.Remove(owner, changed);
+                }
             }
             else
             {
@@ -591,7 +597,9 @@ namespace TerrainEditor.EditorTools
                         noHit++;
                         continue;
                     }
+                    int oldId = map.GetAssetAt(c, asset.Slot), before = changed.Count;
                     map.Place(db, c, db.GetAsset(id), m_Rot, false, changed);
+                    if (asset.Slot == TerrainSlot && changed.Count > before) terrainChanged.Add((c, oldId));
                 }
                 if (blocked > 0)
                     SceneView.lastActiveSceneView?.ShowNotification(new GUIContent($"{blocked} 格不能铺地砖：地形没有勾选「地砖面」的输出（如水地形）或没有地形"));
@@ -602,10 +610,14 @@ namespace TerrainEditor.EditorTools
             if (changed.Count > 0)
             {
                 WorldBuilder.ApplyVariants(map, db, changed);
+                // 地形 = 地形 + 关联地砖：铺上 / 更换 / 删除这些格子的地砖（地砖的拓扑随下面的刷新一起更新）
+                foreach (var (c, oldId) in terrainChanged) WorldBuilder.SyncTile(map, db, c, oldId, changed);
                 WorldBuilder.RefreshAround(map, changed);
                 m_LastHoverCell = new Vector3Int(int.MinValue, 0, 0);
             }
         }
+
+        static readonly int TerrainSlot = TEDefine.SlotOfType1((int)ObjectType1.Terrain);
 
         void UpdateHoverInfo(TopoWorldMap map)
         {
