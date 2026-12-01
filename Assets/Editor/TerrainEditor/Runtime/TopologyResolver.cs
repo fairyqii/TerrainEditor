@@ -21,12 +21,10 @@ namespace TerrainEditor
         public float rotY;
         /// <summary>赋予的材质路径；为空 = Prefab 默认材质</summary>
         public string material;
-        /// <summary>地砖面：所在格铺了普通地砖时换成地砖材质</summary>
+        /// <summary>地砖面：地形的输出 = 所在格铺了普通地砖时换成地砖材质；地砖的输出 = 标识这是地砖自己的地砖面</summary>
         public bool tileFace;
         /// <summary>地砖面的关联地砖ID（绘制地形时自动铺上）</summary>
         public int tileId;
-        /// <summary>按材质槽赋予的材质（特殊地砖用）；null 或某项为空 = 该槽保持默认材质</summary>
-        public string[] slotMaterials;
     }
 
     /// <summary>求解过程信息（用于编辑器显示/调试）</summary>
@@ -96,58 +94,53 @@ namespace TerrainEditor
         static readonly int TerrainSlot = TEDefine.SlotOfType1((int)ObjectType1.Terrain);
         static readonly int TileSlot = TEDefine.SlotOfType1((int)ObjectType1.Tile);
 
-        // 特殊地砖两个材质槽对应的相邻格（未旋转时；俯视 上=+Z 左=-X 右=+X 下=-Z）
-        static readonly Vector3Int s_Up = new Vector3Int(0, 0, 1), s_Left = new Vector3Int(-1, 0, 0);
-        static readonly Vector3Int s_Right = new Vector3Int(1, 0, 0), s_Down = new Vector3Int(0, 0, -1);
-
-        /// <summary>格子里普通地砖的材质；没有地砖或是特殊地砖返回 null</summary>
-        static string TileMaterialAt(TopoDatabase db, ITopoWorldQuery world, Vector3Int cell)
+        /// <summary>
+        /// 地砖自带地砖面：地砖自己的拓扑中有勾选「地砖面」的输出（如斜边地砖的 TwoTriangle）。
+        /// 铺了这种地砖的格子不再生成地形的地砖面，地砖面由地砖自己的拓扑输出
+        /// </summary>
+        static bool HasOwnTileFace(TopoDatabase db, AssetRow tile)
         {
-            var t = db.GetAsset(world.GetAssetAt(cell, TileSlot));
-            return t != null && t.IsTile && t.HasMaterial ? t.material : null;
-        }
-
-        /// <summary>两条边的地砖材质相同时返回该材质，否则 null（保持默认）</summary>
-        static string EdgeMaterial(TopoDatabase db, ITopoWorldQuery world, Vector3Int cell, int rot, Vector3Int a, Vector3Int b)
-        {
-            var ma = TileMaterialAt(db, world, cell + OccupyUtil.Rotate(a, rot));
-            return ma != null && ma == TileMaterialAt(db, world, cell + OccupyUtil.Rotate(b, rot)) ? ma : null;
+            var topo = tile.topologyId > 0 ? db.GetTopology(tile.topologyId) : null;
+            if (topo == null) return false;
+            for (int i = 0; i < topo.rules.Count; i++)
+            {
+                var r = topo.rules[i];
+                if (r.hidden || topo.HasChildren(i)) continue; // 不生效 / 只作为条件的规则不输出
+                foreach (var e in r.forward.entries) if (e.tileFace) return true;
+                foreach (var e in r.mirror.entries) if (e.tileFace) return true;
+            }
+            return false;
         }
 
         /// <summary>
-        /// 地砖材质：
-        /// - 勾了「地砖面」的输出：所在格铺了普通地砖（填了材质）→ 换成该地砖的材质；
-        ///   铺了特殊地砖 → 不生成（由特殊地砖的模型代替，避免两层面片重叠）
-        /// - 特殊地砖（地砖未填材质）的模型：材质槽0 = 上+左两格地砖材质相同时的材质，材质槽1 = 右+下；随摆放旋转。
-        ///   材质槽按模型中网格的顺序编号：第一个网格（FBX）为槽0，第二个为槽1（一个网格有多个材质时依次编号）
+        /// 地形勾了「地砖面」的输出：
+        /// - 所在格的地砖自带地砖面 → 不生成（地砖面由地砖自己的拓扑输出）；
+        /// - 否则所在格铺了普通地砖（填了材质）→ 换成该地砖的材质。
+        /// 地砖自己的输出直接使用 Prefab，不换材质
         /// </summary>
         static void ApplyTileMaterials(TopoDatabase db, ITopoWorldQuery world, Vector3Int cell, AssetRow self, int placeRot, List<TopoOutput> outputs)
         {
-            if (self == null || outputs.Count == 0) return;
+            if (self == null || outputs.Count == 0 || self.IsTile) return;
+
             AssetRow tile = null;
-            bool tileChecked = false;
-            string[] slots = self.IsTile && !self.HasMaterial
-                ? new[] { EdgeMaterial(db, world, cell, placeRot, s_Up, s_Left), EdgeMaterial(db, world, cell, placeRot, s_Right, s_Down) }
-                : null;
+            bool tileChecked = false, replaced = false;
             for (int i = outputs.Count - 1; i >= 0; i--)
             {
                 var o = outputs[i];
-                if (o.tileFace)
+                if (!o.tileFace) continue;
+                if (!tileChecked)
                 {
-                    if (!tileChecked)
-                    {
-                        var t = db.GetAsset(world.GetAssetAt(cell, TileSlot));
-                        tile = t != null && t.IsTile ? t : null;
-                        tileChecked = true;
-                    }
-                    if (tile != null && !tile.HasMaterial)
-                    {
-                        outputs.RemoveAt(i);
-                        continue;
-                    }
-                    if (tile != null) o.material = tile.material;
+                    var t = db.GetAsset(world.GetAssetAt(cell, TileSlot));
+                    tile = t != null && t.IsTile ? t : null;
+                    replaced = tile != null && HasOwnTileFace(db, tile);
+                    tileChecked = true;
                 }
-                if (slots != null && o.prefabId == 0) o.slotMaterials = slots;
+                if (replaced)
+                {
+                    outputs.RemoveAt(i);
+                    continue;
+                }
+                if (tile != null && tile.HasMaterial) o.material = tile.material;
                 outputs[i] = o;
             }
         }

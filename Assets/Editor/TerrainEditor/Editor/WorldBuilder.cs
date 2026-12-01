@@ -392,26 +392,16 @@ namespace TerrainEditor.EditorTools
             return true;
         }
 
-        /// <summary>
-        /// 赋予材质（只改实例的 sharedMaterials，不创建材质副本）：
-        /// material = 所有材质槽；slotMaterials = 按槽位（特殊地砖），为空的槽保持 Prefab 默认材质
-        /// </summary>
+        /// <summary>赋予材质：所有材质槽换成 material（只改实例的 sharedMaterials，不创建材质副本）；为空 = Prefab 默认材质</summary>
         static void ApplyMaterials(GameObject go, TopoOutput o)
         {
-            var all = TEDB.LoadMaterial(o.material);
-            if (all == null && o.slotMaterials == null) return;
-            // 材质槽按模型中网格的顺序编号：第一个网格（FBX）为槽0，第二个为槽1；一个网格有多个材质时依次编号
-            int slot = 0;
+            var mat = TEDB.LoadMaterial(o.material);
+            if (mat == null) return;
             foreach (var r in go.GetComponentsInChildren<Renderer>(true))
             {
                 if (!(r is MeshRenderer) && !(r is SkinnedMeshRenderer)) continue;
                 var mats = r.sharedMaterials;
-                for (int i = 0; i < mats.Length; i++, slot++)
-                {
-                    if (all != null) mats[i] = all;
-                    var m = o.slotMaterials != null && slot < o.slotMaterials.Length ? TEDB.LoadMaterial(o.slotMaterials[slot]) : null;
-                    if (m != null) mats[i] = m;
-                }
+                for (int i = 0; i < mats.Length; i++) mats[i] = mat;
                 r.sharedMaterials = mats;
             }
         }
@@ -426,7 +416,6 @@ namespace TerrainEditor.EditorTools
                     .Append(',').Append(o.localPos.x.ToString("F3")).Append(',').Append(o.localPos.y.ToString("F3")).Append(',').Append(o.localPos.z.ToString("F3"))
                     .Append(',').Append(o.rotY.ToString("F1"))
                     .Append(',').Append(o.material);
-                if (o.slotMaterials != null) sb.Append(',').Append(string.Join(";", o.slotMaterials));
                 if (o.prefabId > 0)
                 {
                     var pe = db.GetPrefab(o.prefabId);

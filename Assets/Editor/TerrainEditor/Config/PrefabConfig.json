@@ -582,6 +582,17 @@
                 "y": 0.0,
                 "z": 0.0
             }
+        },
+        {
+            "prefabId": 54,
+            "name": "SM_Ground_TwoTriangle",
+            "path": "Assets/GameResources/SceneArt/SceneModel/Ground/SM_Ground_TwoTriangle.prefab",
+            "guid": "868975a009317e747bb4145ec5748fdd",
+            "offset": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            }
         }
     ]
 }

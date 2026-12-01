@@ -1102,7 +1102,8 @@ namespace TerrainEditor.EditorTools
             GUILayout.Space(12);
             e.tileFace = GUILayout.Toggle(e.tileFace, new GUIContent("地砖面",
                 "勾选：这一格铺了普通地砖时，把该 Prefab 的材质换成地砖的材质（例如地形顶面的通用片）。\n" +
-                "地砖只能铺在输出了「地砖面」的地形上，例如水地形不勾，就不能铺地砖。"), GUILayout.Width(64));
+                "地砖只能铺在输出了「地砖面」的地形上，例如水地形不勾，就不能铺地砖。\n" +
+                "地砖的拓扑中勾选：只标识该 Prefab 是这块地砖自己的地砖面（如斜边地砖的 TwoTriangle），铺了这种地砖的格子不再生成地形的地砖面。"), GUILayout.Width(64));
             if (e.tileFace)
             {
                 // 关联地砖：绘制地形时这一格自动铺上该地砖（地形 = 地形 + 地砖），材质和地砖拓扑随之更新

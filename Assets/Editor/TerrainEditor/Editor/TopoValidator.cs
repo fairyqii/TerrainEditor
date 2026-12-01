@@ -210,7 +210,11 @@ namespace TerrainEditor.EditorTools
                     Add(IssueLevel.Warning, "既没有拓扑ID也没有模型路径，绘制后不会显示");
                 if (r.HasMaterial && TEDB.LoadMaterial(r.material) == null) Add(IssueLevel.Error, $"材质不存在：{r.material}");
                 if (r.IsTile && !r.HasMaterial && string.IsNullOrEmpty(r.modelPath))
-                    Add(IssueLevel.Warning, "地砖既没有材质也没有模型：普通地砖请填材质，特殊地砖请填模型（方形，两个材质槽）");
+                {
+                    var topo = r.topologyId > 0 ? db.GetTopology(r.topologyId) : null;
+                    if (topo == null || !topo.rules.Any(x => x.forward.entries.Concat(x.mirror.entries).Any(e => e.tileFace)))
+                        Add(IssueLevel.Warning, "地砖没有材质，拓扑中也没有勾选「地砖面」的输出：铺上后地形的地砖面保持原样。普通地砖请填材质");
+                }
                 if (r.type2 != 0)
                 {
                     var t2 = db.assets.GetType2(r.type2);

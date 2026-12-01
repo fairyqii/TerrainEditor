@@ -306,13 +306,13 @@ namespace TerrainEditor.EditorTools
             row.stack = EditorGUI.IntField(stackRect, row.stack);
             x += s_ColW[9];
 
-            // 10 材质（地砖用：填了 = 普通地砖，换地形地砖面的材质；不填 = 特殊地砖）
+            // 10 材质（地砖用：普通地砖填材质，换地形地砖面的材质；不填 = 只输出地砖拓扑中的 Prefab）
             var matRect = Col(10, y1);
             var mat = TEDB.LoadMaterial(row.material);
             if (row.HasMaterial && mat == null) Bad(matRect);
             var nMat = (Material)EditorGUI.ObjectField(matRect, mat, typeof(Material), false);
             if (nMat != mat) row.material = nMat != null ? AssetDatabase.GetAssetPath(nMat) : "";
-            string matHint = !row.IsTile ? "（地砖用）" : row.HasMaterial ? row.material : "特殊地砖：按四周地砖材质";
+            string matHint = !row.IsTile ? "（地砖用）" : row.HasMaterial ? row.material : "未填：只输出拓扑中的 Prefab";
             GUI.Label(Col(10, y2, 16), new GUIContent(matHint, row.material), TEGUI.SmallGray);
             x += s_ColW[10];
 

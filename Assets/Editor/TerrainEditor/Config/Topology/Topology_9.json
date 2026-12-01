@@ -113,10 +113,11 @@
                 {
                     "type": 3,
                     "field": 0,
-                    "scope": 0,
+                    "scope": 1,
                     "values": [
                         300004,
-                        300003
+                        300003,
+                        500001
                     ],
                     "sets": []
                 },
@@ -144,10 +145,11 @@
                 {
                     "type": 3,
                     "field": 0,
-                    "scope": 0,
+                    "scope": 1,
                     "values": [
                         300004,
-                        300003
+                        300003,
+                        500001
                     ],
                     "sets": []
                 },
@@ -383,7 +385,7 @@
                 {
                     "type": 3,
                     "field": 0,
-                    "scope": 0,
+                    "scope": 1,
                     "values": [
                         300004,
                         300003
@@ -1336,9 +1338,10 @@
                 {
                     "type": 3,
                     "field": 0,
-                    "scope": 0,
+                    "scope": 1,
                     "values": [
-                        300003
+                        300003,
+                        500001
                     ],
                     "sets": []
                 },
@@ -1369,7 +1372,9 @@
                     "scope": 1,
                     "values": [
                         300003,
-                        300004
+                        300004,
+                        500001,
+                        500003
                     ],
                     "sets": []
                 },
@@ -1561,10 +1566,12 @@
                 {
                     "type": 3,
                     "field": 0,
-                    "scope": 0,
+                    "scope": 1,
                     "values": [
                         300003,
-                        300004
+                        300004,
+                        500001,
+                        500003
                     ],
                     "sets": []
                 },
@@ -1587,10 +1594,12 @@
                 {
                     "type": 3,
                     "field": 0,
-                    "scope": 0,
+                    "scope": 1,
                     "values": [
                         300003,
-                        300004
+                        300004,
+                        500001,
+                        500003
                     ],
                     "sets": []
                 },
@@ -1618,10 +1627,12 @@
                 {
                     "type": 3,
                     "field": 0,
-                    "scope": 0,
+                    "scope": 1,
                     "values": [
                         300003,
-                        300004
+                        300004,
+                        500001,
+                        500003
                     ],
                     "sets": []
                 },
@@ -1815,7 +1826,8 @@
                     "field": 0,
                     "scope": 0,
                     "values": [
-                        300003
+                        300003,
+                        500001
                     ],
                     "sets": []
                 },
@@ -1838,10 +1850,12 @@
                 {
                     "type": 3,
                     "field": 0,
-                    "scope": 0,
+                    "scope": 1,
                     "values": [
                         300003,
-                        300004
+                        300004,
+                        500001,
+                        500003
                     ],
                     "sets": []
                 },
@@ -1869,10 +1883,12 @@
                 {
                     "type": 3,
                     "field": 0,
-                    "scope": 0,
+                    "scope": 1,
                     "values": [
                         300003,
-                        300004
+                        300004,
+                        500001,
+                        500003
                     ],
                     "sets": []
                 },
@@ -2087,9 +2103,10 @@
                 {
                     "type": 3,
                     "field": 0,
-                    "scope": 0,
+                    "scope": 1,
                     "values": [
-                        300004
+                        300004,
+                        500003
                     ],
                     "sets": []
                 },
@@ -2117,10 +2134,12 @@
                 {
                     "type": 3,
                     "field": 0,
-                    "scope": 0,
+                    "scope": 1,
                     "values": [
                         300003,
-                        300004
+                        300004,
+                        500001,
+                        500003
                     ],
                     "sets": []
                 },
@@ -2215,6 +2234,256 @@
             "mirror": {
                 "random": false,
                 "entries": []
+            }
+        },
+        {
+            "name": "ICLR_Edge",
+            "hidden": false,
+            "depth": 0,
+            "childrenInOrder": false,
+            "rotations": [
+                true,
+                true,
+                true,
+                true
+            ],
+            "mirrorRotations": [
+                true,
+                true,
+                true,
+                true
+            ],
+            "cells": [
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 4,
+                    "field": 0,
+                    "scope": 1,
+                    "values": [
+                        300003,
+                        300004,
+                        500001,
+                        500003
+                    ],
+                    "sets": []
+                },
+                {
+                    "type": 3,
+                    "field": 0,
+                    "scope": 1,
+                    "values": [
+                        300003,
+                        500001
+                    ],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 3,
+                    "field": 0,
+                    "scope": 1,
+                    "values": [
+                        300003,
+                        500001
+                    ],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 1,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 1,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                }
+            ],
+            "forward": {
+                "random": false,
+                "entries": [
+                    {
+                        "prefabId": 43,
+                        "weight": 1.0,
+                        "material": "Assets/GameResources/SceneArt/SceneModel/Terrain/City/Material/M_Terrain_City_B.mat",
+                        "materialGuid": "0cfe502ae34727b438449bae4f03aa75",
+                        "useOffset": false,
+                        "offsetY": 0.0,
+                        "tileFace": false,
+                        "tileId": 0
+                    }
+                ]
+            },
+            "mirror": {
+                "random": false,
+                "entries": [
+                    {
+                        "prefabId": 44,
+                        "weight": 1.0,
+                        "material": "Assets/GameResources/SceneArt/SceneModel/Terrain/City/Material/M_Terrain_City_B.mat",
+                        "materialGuid": "0cfe502ae34727b438449bae4f03aa75",
+                        "useOffset": false,
+                        "offsetY": 0.0,
+                        "tileFace": false,
+                        "tileId": 0
+                    }
+                ]
             }
         }
     ]
