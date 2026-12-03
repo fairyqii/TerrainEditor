@@ -1,6 +1,6 @@
 {
     "topologyId": 7,
-    "name": "测试圆角山",
+    "name": "圆角山",
     "desc": "",
     "variantId": 300001,
     "rulesInOrder": false,
@@ -190,8 +190,8 @@
                     "field": 0,
                     "scope": 0,
                     "values": [
-                        200001,
-                        200002
+                        300001,
+                        300002
                     ],
                     "sets": []
                 },
@@ -383,7 +383,8 @@
                     "field": 0,
                     "scope": 0,
                     "values": [
-                        300001
+                        300001,
+                        300002
                     ],
                     "sets": []
                 },

@@ -1,6 +1,6 @@
 {
     "topologyId": 6,
-    "name": "测试山",
+    "name": "山",
     "desc": "",
     "variantId": 0,
     "rulesInOrder": false,
@@ -178,7 +178,7 @@
                     "sets": []
                 },
                 {
-                    "type": 1,
+                    "type": 0,
                     "field": 0,
                     "scope": 0,
                     "values": [],
@@ -217,13 +217,13 @@
                 "random": false,
                 "entries": [
                     {
-                        "prefabId": 2,
+                        "prefabId": 30,
                         "weight": 1.0,
-                        "material": "",
-                        "materialGuid": "",
+                        "material": "Assets/GameResources/SceneArt/SceneModel/Terrain/Mountain/Material/M_Terrain_Mountain_T.mat",
+                        "materialGuid": "77c301d6e91acaa48ab1bdc753bca2cb",
                         "useOffset": false,
                         "offsetY": 0.0,
-                        "tileFace": true,
+                        "tileFace": false,
                         "tileId": 500002
                     }
                 ]
@@ -325,7 +325,9 @@
                     "type": 4,
                     "field": 0,
                     "scope": 0,
-                    "values": [],
+                    "values": [
+                        300006
+                    ],
                     "sets": [
                         6
                     ]
@@ -408,13 +410,10 @@
                     "sets": []
                 },
                 {
-                    "type": 4,
+                    "type": 0,
                     "field": 0,
                     "scope": 0,
-                    "values": [
-                        300001,
-                        300002
-                    ],
+                    "values": [],
                     "sets": []
                 },
                 {
@@ -637,10 +636,13 @@
                     "sets": []
                 },
                 {
-                    "type": 0,
+                    "type": 4,
                     "field": 0,
                     "scope": 0,
-                    "values": [],
+                    "values": [
+                        300001,
+                        300002
+                    ],
                     "sets": []
                 },
                 {
@@ -807,7 +809,9 @@
                     "type": 4,
                     "field": 0,
                     "scope": 0,
-                    "values": [],
+                    "values": [
+                        300006
+                    ],
                     "sets": [
                         6
                     ]
@@ -876,10 +880,12 @@
                     "sets": []
                 },
                 {
-                    "type": 0,
+                    "type": 4,
                     "field": 0,
                     "scope": 0,
-                    "values": [],
+                    "values": [
+                        300001
+                    ],
                     "sets": []
                 },
                 {
@@ -1017,10 +1023,8 @@
                     "field": 0,
                     "scope": 0,
                     "values": [
-                        300001,
                         300002,
                         300004,
-                        300005,
                         300006
                     ],
                     "sets": []
@@ -1044,8 +1048,10 @@
                     "field": 0,
                     "scope": 0,
                     "values": [
+                        300006,
                         300005,
-                        300006
+                        300002,
+                        300004
                     ],
                     "sets": []
                 },
@@ -1113,10 +1119,12 @@
                     "sets": []
                 },
                 {
-                    "type": 0,
+                    "type": 4,
                     "field": 0,
                     "scope": 0,
-                    "values": [],
+                    "values": [
+                        300001
+                    ],
                     "sets": []
                 },
                 {
@@ -1963,7 +1971,6 @@
                         300001,
                         300002,
                         300004,
-                        300005,
                         300006
                     ],
                     "sets": []
@@ -1987,8 +1994,8 @@
                     "field": 0,
                     "scope": 0,
                     "values": [
-                        300005,
-                        300006
+                        300006,
+                        300005
                     ],
                     "sets": []
                 },

@@ -1,6 +1,6 @@
 {
     "topologyId": 8,
-    "name": "测试地基",
+    "name": "地基",
     "desc": "",
     "variantId": 0,
     "rulesInOrder": false,
@@ -178,10 +178,14 @@
                     "sets": []
                 },
                 {
-                    "type": 1,
+                    "type": 4,
                     "field": 0,
                     "scope": 0,
-                    "values": [],
+                    "values": [
+                        300001,
+                        300003,
+                        300005
+                    ],
                     "sets": []
                 },
                 {
@@ -217,13 +221,13 @@
                 "random": false,
                 "entries": [
                     {
-                        "prefabId": 2,
+                        "prefabId": 30,
                         "weight": 1.0,
-                        "material": "",
-                        "materialGuid": "",
+                        "material": "Assets/GameResources/SceneArt/SceneModel/Ground/City/Material/M_Ground_CityEdge.mat",
+                        "materialGuid": "40fc54c0c75ea634c8750231dc206b5b",
                         "useOffset": false,
                         "offsetY": 0.0,
-                        "tileFace": true,
+                        "tileFace": false,
                         "tileId": 500001
                     }
                 ]
@@ -412,8 +416,7 @@
                     "field": 0,
                     "scope": 0,
                     "values": [
-                        300002,
-                        300001
+                        300002
                     ],
                     "sets": []
                 },
@@ -1027,7 +1030,6 @@
                     "field": 0,
                     "scope": 0,
                     "values": [
-                        300005,
                         300006,
                         300004,
                         300002,
@@ -1285,9 +1287,7 @@
                     "scope": 1,
                     "values": [
                         300003,
-                        300004,
-                        500001,
-                        500003
+                        300004
                     ],
                     "sets": []
                 },
@@ -1318,9 +1318,7 @@
                     "scope": 1,
                     "values": [
                         300003,
-                        300004,
-                        500001,
-                        500003
+                        300004
                     ],
                     "sets": []
                 },
@@ -1374,10 +1372,12 @@
                     "sets": []
                 },
                 {
-                    "type": 0,
-                    "field": 0,
+                    "type": 4,
+                    "field": 1,
                     "scope": 0,
-                    "values": [],
+                    "values": [
+                        1
+                    ],
                     "sets": []
                 },
                 {
@@ -1516,9 +1516,7 @@
                     "scope": 1,
                     "values": [
                         300003,
-                        300004,
-                        500001,
-                        500003
+                        300004
                     ],
                     "sets": []
                 },
@@ -1527,8 +1525,7 @@
                     "field": 0,
                     "scope": 1,
                     "values": [
-                        300003,
-                        500001
+                        300003
                     ],
                     "sets": []
                 },
@@ -1544,8 +1541,7 @@
                     "field": 0,
                     "scope": 1,
                     "values": [
-                        300003,
-                        500001
+                        300003
                     ],
                     "sets": []
                 },
@@ -1613,10 +1609,12 @@
                     "sets": []
                 },
                 {
-                    "type": 0,
-                    "field": 0,
+                    "type": 4,
+                    "field": 1,
                     "scope": 0,
-                    "values": [],
+                    "values": [
+                        1
+                    ],
                     "sets": []
                 },
                 {
@@ -1761,14 +1759,10 @@
                     "sets": []
                 },
                 {
-                    "type": 4,
+                    "type": 0,
                     "field": 0,
-                    "scope": 1,
-                    "values": [
-                        300003,
-                        500001,
-                        500003
-                    ],
+                    "scope": 0,
+                    "values": [],
                     "sets": []
                 },
                 {
@@ -1777,9 +1771,7 @@
                     "scope": 1,
                     "values": [
                         300003,
-                        300004,
-                        500001,
-                        500003
+                        300004
                     ],
                     "sets": []
                 },
@@ -1796,7 +1788,7 @@
                     "scope": 1,
                     "values": [
                         300003,
-                        500001
+                        300001
                     ],
                     "sets": []
                 },
@@ -1864,10 +1856,12 @@
                     "sets": []
                 },
                 {
-                    "type": 0,
-                    "field": 0,
+                    "type": 4,
+                    "field": 1,
                     "scope": 0,
-                    "values": [],
+                    "values": [
+                        1
+                    ],
                     "sets": []
                 },
                 {

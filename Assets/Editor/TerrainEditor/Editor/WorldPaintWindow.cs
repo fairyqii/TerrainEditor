@@ -26,6 +26,7 @@ namespace TerrainEditor.EditorTools
         [SerializeField] int m_Layer;
         [SerializeField] int m_Rot;
         [SerializeField] bool m_HideAbove;
+        [SerializeField] bool m_FillBelow = true;
         [SerializeField] int m_Filter;
         [SerializeField] int m_Type2Filter = int.MinValue;
         [SerializeField] string m_Search = "";
@@ -44,6 +45,7 @@ namespace TerrainEditor.EditorTools
         string m_HoverInfo = "";
 
         static readonly List<Vector3Int> s_Cells = new List<Vector3Int>();
+        static readonly List<Vector3Int> s_FillCells = new List<Vector3Int>();
         static readonly List<PlacedObject> s_Conflicts = new List<PlacedObject>();
         static readonly List<Vector3> s_GridLines = new List<Vector3>(1024);
         static GUIStyle s_ValueBox;
@@ -247,6 +249,14 @@ namespace TerrainEditor.EditorTools
                 m_HideAbove = ha;
                 WorldBuilder.HideAboveLayer = ha ? m_Layer : int.MaxValue;
                 WorldBuilder.ApplyLayerVisibility(WorldBuilder.FindWorld());
+            }
+            GUILayout.Space(8);
+            bool fb = GUILayout.Toggle(m_FillBelow, new GUIContent("补全下层",
+                "在高于 0 层的地方画地形时，这一列从第 0 层到绘制层全部画成同一种地形：\n下方的空格子补上，已有的其它地形也换成绘制的地形"));
+            if (fb != m_FillBelow)
+            {
+                m_FillBelow = fb;
+                SceneView.RepaintAll();
             }
             GUILayout.FlexibleSpace();
             EditorGUILayout.EndHorizontal();
@@ -582,6 +592,8 @@ namespace TerrainEditor.EditorTools
                 }
                 Undo.RecordObject(map, "绘制 " + asset.name);
                 int blocked = 0, noHit = 0;
+                bool fill = FillBelowActive(asset);
+                var column = new List<Vector3Int>();
                 foreach (var c in cells)
                 {
                     // 地砖只能铺在输出了「地砖面」的地形上
@@ -590,16 +602,23 @@ namespace TerrainEditor.EditorTools
                         blocked++;
                         continue;
                     }
-                    // 规则没有命中且变体为空：这一格不发生任何改变；没命中但有变体：直接放变体
-                    int id = TopologyResolver.PlaceableId(db, map, c, asset.id);
-                    if (id == 0)
+                    // 补全下层：先从下往上把下方整列画成这个地形（已有的其它地形也替换），最后画这一格
+                    column.Clear();
+                    if (fill) CollectFillCells(c, column);
+                    column.Add(c);
+                    foreach (var cc in column)
                     {
-                        noHit++;
-                        continue;
+                        // 规则没有命中且变体为空：这一格不发生任何改变；没命中但有变体：直接放变体
+                        int id = TopologyResolver.PlaceableId(db, map, cc, asset.id);
+                        if (id == 0)
+                        {
+                            noHit++;
+                            continue;
+                        }
+                        int oldId = map.GetAssetAt(cc, asset.Slot), before = changed.Count;
+                        map.Place(db, cc, db.GetAsset(id), m_Rot, false, changed);
+                        if (asset.Slot == TerrainSlot && changed.Count > before) terrainChanged.Add((cc, oldId));
                     }
-                    int oldId = map.GetAssetAt(c, asset.Slot), before = changed.Count;
-                    map.Place(db, c, db.GetAsset(id), m_Rot, false, changed);
-                    if (asset.Slot == TerrainSlot && changed.Count > before) terrainChanged.Add((c, oldId));
                 }
                 if (blocked > 0)
                     SceneView.lastActiveSceneView?.ShowNotification(new GUIContent($"{blocked} 格不能铺地砖：地形没有勾选「地砖面」的输出（如水地形）或没有地形"));
@@ -618,6 +637,18 @@ namespace TerrainEditor.EditorTools
         }
 
         static readonly int TerrainSlot = TEDefine.SlotOfType1((int)ObjectType1.Terrain);
+
+        bool FillBelowActive(AssetRow asset) => m_FillBelow && asset != null && asset.ValidType1 && asset.Slot == TerrainSlot;
+
+        /// <summary>
+        /// 补全下层：这一格正下方从第 0 层到下一层的整列格子，从下往上排列。
+        /// 这一列全部画成绘制的地形：空格子补上，已有的其它地形也换掉。在 0 层及以下绘制时不补
+        /// </summary>
+        static void CollectFillCells(Vector3Int cell, List<Vector3Int> result)
+        {
+            result.Clear();
+            for (int y = 0; y < cell.y; y++) result.Add(new Vector3Int(cell.x, y, cell.z));
+        }
 
         void UpdateHoverInfo(TopoWorldMap map)
         {
@@ -754,6 +785,12 @@ namespace TerrainEditor.EditorTools
                 OccupyUtil.GetCells(asset.occupy, m_HoverCell, m_Rot, cs, lh, s_Cells);
                 var occCol = ok ? new Color(0.4f, 1f, 0.4f, 0.9f) : new Color(1f, 0.25f, 0.25f, 1f);
                 DrawCellsBox(s_Cells, CellPos, cs, lh, occCol, true);
+                // 补全下层：淡色线框标出下方将被画成这个地形的整列格子
+                if (FillBelowActive(asset))
+                {
+                    CollectFillCells(m_HoverCell, s_FillCells);
+                    if (s_FillCells.Count > 0) DrawCellsBox(s_FillCells, CellPos, cs, lh, new Color(occCol.r, occCol.g, occCol.b, 0.4f), false);
+                }
                 if (!ok)
                 {
                     var conflictCol = new Color(1f, 0.25f, 0.25f, 0.6f);
@@ -811,7 +848,8 @@ namespace TerrainEditor.EditorTools
             Handles.BeginGUI();
             var a = db.GetAsset(m_AssetId);
             string line1 = $"<b>{s_ToolNames[(int)m_Tool]}</b>   层 <b>{m_Layer}</b>   旋转 {m_Rot * 90}°   资产：{(a != null ? $"{a.id} {a.name}" : "未选择")}" +
-                           (a != null && a.ValidType1 ? $"   删除对象：{TEDefine.Type1Name(a.type1)}" : "");
+                           (a != null && a.ValidType1 ? $"   删除对象：{TEDefine.Type1Name(a.type1)}" : "") +
+                           (FillBelowActive(a) ? "   补全下层" : "");
             string line2 = m_HasHover ? $"格子 ({m_HoverCell.x}, 层{m_HoverCell.y}, {m_HoverCell.z})" : "";
             string hint = "左键绘制 · Shift+左键删除同类型 · Ctrl+滚轮换层 · R/Shift+滚轮旋转 · Esc退出";
             var style = new GUIStyle(EditorStyles.helpBox) { richText = true, fontSize = 11 };

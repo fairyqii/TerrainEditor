@@ -593,6 +593,303 @@
                 "y": 0.0,
                 "z": 0.0
             }
+        },
+        {
+            "prefabId": 55,
+            "name": "SM_Terrain_River_B_IC",
+            "path": "Assets/GameResources/SceneArt/SceneModel/Terrain/River/Prefab/SM_Terrain_River_B_IC.prefab",
+            "guid": "de492f3fade53cf4a9b3c3b4a2d0e64a",
+            "offset": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            }
+        },
+        {
+            "prefabId": 56,
+            "name": "SM_Terrain_River_T_C",
+            "path": "Assets/GameResources/SceneArt/SceneModel/Terrain/River/Prefab/SM_Terrain_River_T_C.prefab",
+            "guid": "cdc03d61cbdde4240a6336621c565074",
+            "offset": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            }
+        },
+        {
+            "prefabId": 57,
+            "name": "SM_Terrain_River_T_CIC",
+            "path": "Assets/GameResources/SceneArt/SceneModel/Terrain/River/Prefab/SM_Terrain_River_T_CIC.prefab",
+            "guid": "715defbb131be624698d33dffec9061d",
+            "offset": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            }
+        },
+        {
+            "prefabId": 58,
+            "name": "SM_Terrain_River_T_IC",
+            "path": "Assets/GameResources/SceneArt/SceneModel/Terrain/River/Prefab/SM_Terrain_River_T_IC.prefab",
+            "guid": "9246dea11da74334b89964f519ae7ccb",
+            "offset": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            }
+        },
+        {
+            "prefabId": 59,
+            "name": "SM_Terrain_River_T_M",
+            "path": "Assets/GameResources/SceneArt/SceneModel/Terrain/River/Prefab/SM_Terrain_River_T_M.prefab",
+            "guid": "5957edd87f83dd749a76046f87b1bb94",
+            "offset": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            }
+        },
+        {
+            "prefabId": 60,
+            "name": "SM_Terrain_River_T_IC2",
+            "path": "Assets/GameResources/SceneArt/SceneModel/Terrain/River/Prefab/SM_Terrain_River_T_IC2.prefab",
+            "guid": "4d69b5c2f79e6d841b034870bfd88eef",
+            "offset": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            }
+        },
+        {
+            "prefabId": 61,
+            "name": "SM_Terrain_River_T_MIC2",
+            "path": "Assets/GameResources/SceneArt/SceneModel/Terrain/River/Prefab/SM_Terrain_River_T_MIC2.prefab",
+            "guid": "976941edf4167ab4badc10f3b7229ee0",
+            "offset": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            }
+        },
+        {
+            "prefabId": 62,
+            "name": "SM_Terrain_River_T_MICR",
+            "path": "Assets/GameResources/SceneArt/SceneModel/Terrain/River/Prefab/SM_Terrain_River_T_MICR.prefab",
+            "guid": "1501770c3d99acb44b57f36e60674545",
+            "offset": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            }
+        },
+        {
+            "prefabId": 63,
+            "name": "SM_Terrain_River_T_MICL",
+            "path": "Assets/GameResources/SceneArt/SceneModel/Terrain/River/Prefab/SM_Terrain_River_T_MICL.prefab",
+            "guid": "8cbfc705cc9be1847886812afeb790c7",
+            "offset": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            }
+        },
+        {
+            "prefabId": 64,
+            "name": "SM_Terrain_River_B_C",
+            "path": "Assets/GameResources/SceneArt/SceneModel/Terrain/River/Prefab/SM_Terrain_River_B_C.prefab",
+            "guid": "1c7f6a1c54c68134b8d4c25c6ae2368b",
+            "offset": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            }
+        },
+        {
+            "prefabId": 65,
+            "name": "SM_Terrain_River_BT_CIC",
+            "path": "Assets/GameResources/SceneArt/SceneModel/Terrain/River/Prefab/SM_Terrain_River_BT_CIC.prefab",
+            "guid": "26dc75ca4f3e9df438d06e3bad0ba914",
+            "offset": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            }
+        },
+        {
+            "prefabId": 66,
+            "name": "SM_Terrain_River_BT_CIC2",
+            "path": "Assets/GameResources/SceneArt/SceneModel/Terrain/River/Prefab/SM_Terrain_River_BT_CIC2.prefab",
+            "guid": "6d3f17bbba67383468af20e561171390",
+            "offset": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            }
+        },
+        {
+            "prefabId": 67,
+            "name": "SM_Terrain_River_BT_CIC2L",
+            "path": "Assets/GameResources/SceneArt/SceneModel/Terrain/River/Prefab/SM_Terrain_River_BT_CIC2L.prefab",
+            "guid": "bb27d5370a1b1724e88dab6a1a50d238",
+            "offset": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            }
+        },
+        {
+            "prefabId": 68,
+            "name": "SM_Terrain_River_BT_CIC2R",
+            "path": "Assets/GameResources/SceneArt/SceneModel/Terrain/River/Prefab/SM_Terrain_River_BT_CIC2R.prefab",
+            "guid": "39603ed411a323a4b8d1cca5c5260c9a",
+            "offset": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            }
+        },
+        {
+            "prefabId": 69,
+            "name": "SM_Terrain_River_BT_CICL",
+            "path": "Assets/GameResources/SceneArt/SceneModel/Terrain/River/Prefab/SM_Terrain_River_BT_CICL.prefab",
+            "guid": "9315593723cfea34f9ab5b3073caf366",
+            "offset": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            }
+        },
+        {
+            "prefabId": 70,
+            "name": "SM_Terrain_River_BT_CICR",
+            "path": "Assets/GameResources/SceneArt/SceneModel/Terrain/River/Prefab/SM_Terrain_River_BT_CICR.prefab",
+            "guid": "3f035fe48d397734f9b26b3314f9fe9b",
+            "offset": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            }
+        },
+        {
+            "prefabId": 71,
+            "name": "SM_Terrain_River_B_M",
+            "path": "Assets/GameResources/SceneArt/SceneModel/Terrain/River/Prefab/SM_Terrain_River_B_M.prefab",
+            "guid": "18567455d632f994eaae3ee994005c62",
+            "offset": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            }
+        },
+        {
+            "prefabId": 72,
+            "name": "SM_Terrain_River_BT_CICML",
+            "path": "Assets/GameResources/SceneArt/SceneModel/Terrain/River/Prefab/SM_Terrain_River_BT_CICML.prefab",
+            "guid": "a69e43895cb686941bb09b66131dc760",
+            "offset": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            }
+        },
+        {
+            "prefabId": 73,
+            "name": "SM_Terrain_River_BT_CICMR",
+            "path": "Assets/GameResources/SceneArt/SceneModel/Terrain/River/Prefab/SM_Terrain_River_BT_CICMR.prefab",
+            "guid": "00a41de994c729644947fe77e12ca978",
+            "offset": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            }
+        },
+        {
+            "prefabId": 74,
+            "name": "SM_Terrain_River_BT_CML",
+            "path": "Assets/GameResources/SceneArt/SceneModel/Terrain/River/Prefab/SM_Terrain_River_BT_CML.prefab",
+            "guid": "6f3e12d2b67f55843819e7e70ea19d36",
+            "offset": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            }
+        },
+        {
+            "prefabId": 75,
+            "name": "SM_Terrain_River_BT_CMR",
+            "path": "Assets/GameResources/SceneArt/SceneModel/Terrain/River/Prefab/SM_Terrain_River_BT_CMR.prefab",
+            "guid": "0b104ce5326d41846be2a4233f44fb9e",
+            "offset": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            }
+        },
+        {
+            "prefabId": 76,
+            "name": "SM_Terrain_River_BT_MIC2",
+            "path": "Assets/GameResources/SceneArt/SceneModel/Terrain/River/Prefab/SM_Terrain_River_BT_MIC2.prefab",
+            "guid": "db876a0b1e2cd8141a34bf3430ec1e06",
+            "offset": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            }
+        },
+        {
+            "prefabId": 77,
+            "name": "SM_Terrain_River_BT_MICL",
+            "path": "Assets/GameResources/SceneArt/SceneModel/Terrain/River/Prefab/SM_Terrain_River_BT_MICL.prefab",
+            "guid": "c93c31b6a2ba83c4cb3ef3b34df0a86d",
+            "offset": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            }
+        },
+        {
+            "prefabId": 78,
+            "name": "SM_Terrain_River_BT_MICR",
+            "path": "Assets/GameResources/SceneArt/SceneModel/Terrain/River/Prefab/SM_Terrain_River_BT_MICR.prefab",
+            "guid": "4cfe2d874f6393848b911ffb42ddcda0",
+            "offset": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            }
+        },
+        {
+            "prefabId": 79,
+            "name": "SM_Terrain_River_M_C",
+            "path": "Assets/GameResources/SceneArt/SceneModel/Terrain/River/Prefab/SM_Terrain_River_M_C.prefab",
+            "guid": "50a622e57025cd041b9b3ac1bc341a5c",
+            "offset": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            }
+        },
+        {
+            "prefabId": 80,
+            "name": "SM_Terrain_River_M_M",
+            "path": "Assets/GameResources/SceneArt/SceneModel/Terrain/River/Prefab/SM_Terrain_River_M_M.prefab",
+            "guid": "f87785ae779261e43be1326e3d7ef4ed",
+            "offset": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            }
+        },
+        {
+            "prefabId": 81,
+            "name": "SM_Terrain_River_M_IC",
+            "path": "Assets/GameResources/SceneArt/SceneModel/Terrain/River/Prefab/SM_Terrain_River_M_IC.prefab",
+            "guid": "e98b9f48464159f4c8c10b1f92f21e19",
+            "offset": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            }
         }
     ]
 }
