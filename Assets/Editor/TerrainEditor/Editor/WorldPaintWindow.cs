@@ -252,7 +252,7 @@ namespace TerrainEditor.EditorTools
             }
             GUILayout.Space(8);
             bool fb = GUILayout.Toggle(m_FillBelow, new GUIContent("补全下层",
-                "在高于 0 层的地方画地形时，这一列从第 0 层到绘制层全部画成同一种地形：\n下方的空格子补上，已有的其它地形也换成绘制的地形"));
+                "在高于 0 层的地方画地形时，这一列从第 0 层到绘制层全部画成同一种地形：\n下方的空格子补上，已有的其它地形也换成绘制的地形\n（下方的格子即使拓扑规则没有命中也会画上，此时放变体链末端的地形，如斜边水 → 水）"));
             if (fb != m_FillBelow)
             {
                 m_FillBelow = fb;
@@ -592,8 +592,7 @@ namespace TerrainEditor.EditorTools
                 }
                 Undo.RecordObject(map, "绘制 " + asset.name);
                 int blocked = 0, noHit = 0;
-                bool fill = FillBelowActive(asset);
-                var column = new List<Vector3Int>();
+                var fillTops = FillBelowActive(asset) ? new List<Vector3Int>() : null; // 画上了的格子：补全它们下方的整列
                 foreach (var c in cells)
                 {
                     // 地砖只能铺在输出了「地砖面」的地形上
@@ -602,24 +601,19 @@ namespace TerrainEditor.EditorTools
                         blocked++;
                         continue;
                     }
-                    // 补全下层：先从下往上把下方整列画成这个地形（已有的其它地形也替换），最后画这一格
-                    column.Clear();
-                    if (fill) CollectFillCells(c, column);
-                    column.Add(c);
-                    foreach (var cc in column)
+                    // 规则没有命中且变体为空：这一格不发生任何改变；没命中但有变体：直接放变体
+                    int id = TopologyResolver.PlaceableId(db, map, c, asset.id);
+                    if (id == 0)
                     {
-                        // 规则没有命中且变体为空：这一格不发生任何改变；没命中但有变体：直接放变体
-                        int id = TopologyResolver.PlaceableId(db, map, cc, asset.id);
-                        if (id == 0)
-                        {
-                            noHit++;
-                            continue;
-                        }
-                        int oldId = map.GetAssetAt(cc, asset.Slot), before = changed.Count;
-                        map.Place(db, cc, db.GetAsset(id), m_Rot, false, changed);
-                        if (asset.Slot == TerrainSlot && changed.Count > before) terrainChanged.Add((cc, oldId));
+                        noHit++;
+                        continue;
                     }
+                    int oldId = map.GetAssetAt(c, asset.Slot), before = changed.Count;
+                    var placed = map.Place(db, c, db.GetAsset(id), m_Rot, false, changed);
+                    if (asset.Slot == TerrainSlot && changed.Count > before) terrainChanged.Add((c, oldId));
+                    if (fillTops != null && placed != null && c.y > 0) fillTops.Add(c);
                 }
+                if (fillTops != null && fillTops.Count > 0) FillBelow(db, map, asset, fillTops, changed, terrainChanged);
                 if (blocked > 0)
                     SceneView.lastActiveSceneView?.ShowNotification(new GUIContent($"{blocked} 格不能铺地砖：地形没有勾选「地砖面」的输出（如水地形）或没有地形"));
                 else if (noHit > 0)
@@ -648,6 +642,49 @@ namespace TerrainEditor.EditorTools
         {
             result.Clear();
             for (int y = 0; y < cell.y; y++) result.Add(new Vector3Int(cell.x, y, cell.z));
+        }
+
+        /// <summary>
+        /// 补全下层：把画上的格子（tops）下方整列都画成这个地形，已有的其它地形也替换。
+        /// - 从上往下逐层画（框选时整层画完再画下一层）：下层格子的拓扑依赖上方格子（如水的 Bottom/Middle 要求上方是水），
+        ///   这样判定每一格时，上方已经是最终结果。
+        /// - 补全的格子不受「规则没有命中」限制（如四周都是地形的水下格子没有对应规则，也必须是水）：
+        ///   有规则命中时按变体规则放（自身 / 变体）；都没有命中时放变体链末端的地形（如斜边水 → 水），
+        ///   与绘制层没有命中时换成变体保持一致。
+        /// </summary>
+        void FillBelow(TopoDatabase db, TopoWorldMap map, AssetRow asset, List<Vector3Int> tops,
+            List<Vector3Int> changed, List<(Vector3Int cell, int oldId)> terrainChanged)
+        {
+            var fallback = VariantChainEnd(db, asset);
+            int maxY = 0;
+            foreach (var t in tops) maxY = Mathf.Max(maxY, t.y);
+            for (int y = maxY - 1; y >= 0; y--)
+            {
+                foreach (var t in tops)
+                {
+                    if (t.y <= y) continue;
+                    var c = new Vector3Int(t.x, y, t.z);
+                    int id = TopologyResolver.PlaceableId(db, map, c, asset.id);
+                    int oldId = map.GetAssetAt(c, TerrainSlot), before = changed.Count;
+                    map.Place(db, c, id != 0 ? db.GetAsset(id) : fallback, m_Rot, false, changed);
+                    if (changed.Count > before) terrainChanged.Add((c, oldId));
+                }
+            }
+        }
+
+        /// <summary>变体链末端：资产 → 变体 → 变体的变体 … 的最后一个（如斜边水 → 水）。没有变体时就是自己；出现循环时停在循环处</summary>
+        static AssetRow VariantChainEnd(TopoDatabase db, AssetRow asset)
+        {
+            var visited = new HashSet<int>();
+            var cur = asset;
+            while (visited.Add(cur.id))
+            {
+                var topo = cur.topologyId > 0 ? db.GetTopology(cur.topologyId) : null;
+                var next = topo != null && topo.variantId > 0 ? db.GetAsset(topo.variantId) : null;
+                if (next == null || next.Slot != asset.Slot) break;
+                cur = next;
+            }
+            return cur;
         }
 
         void UpdateHoverInfo(TopoWorldMap map)

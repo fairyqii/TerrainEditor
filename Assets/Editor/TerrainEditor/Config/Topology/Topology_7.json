@@ -190,8 +190,7 @@
                     "field": 0,
                     "scope": 0,
                     "values": [
-                        300001,
-                        300002
+                        300001
                     ],
                     "sets": []
                 },
@@ -1412,12 +1411,10 @@
                     "sets": []
                 },
                 {
-                    "type": 4,
-                    "field": 1,
+                    "type": 0,
+                    "field": 0,
                     "scope": 0,
-                    "values": [
-                        1
-                    ],
+                    "values": [],
                     "sets": []
                 },
                 {
@@ -1663,12 +1660,10 @@
                     "sets": []
                 },
                 {
-                    "type": 4,
-                    "field": 1,
+                    "type": 0,
+                    "field": 0,
                     "scope": 0,
-                    "values": [
-                        1
-                    ],
+                    "values": [],
                     "sets": []
                 },
                 {
@@ -1914,12 +1909,10 @@
                     "sets": []
                 },
                 {
-                    "type": 4,
-                    "field": 1,
+                    "type": 0,
+                    "field": 0,
                     "scope": 0,
-                    "values": [
-                        1
-                    ],
+                    "values": [],
                     "sets": []
                 },
                 {
@@ -2162,12 +2155,10 @@
                     "sets": []
                 },
                 {
-                    "type": 4,
-                    "field": 1,
+                    "type": 0,
+                    "field": 0,
                     "scope": 0,
-                    "values": [
-                        1
-                    ],
+                    "values": [],
                     "sets": []
                 },
                 {
