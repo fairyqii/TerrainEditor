@@ -636,6 +636,13 @@
                     "sets": []
                 },
                 {
+                    "type": 0,
+                    "field": 0,
+                    "scope": 0,
+                    "values": [],
+                    "sets": []
+                },
+                {
                     "type": 4,
                     "field": 0,
                     "scope": 0,
@@ -672,20 +679,13 @@
                     "scope": 0,
                     "values": [],
                     "sets": []
-                },
-                {
-                    "type": 0,
-                    "field": 0,
-                    "scope": 0,
-                    "values": [],
-                    "sets": []
                 }
             ],
             "forward": {
                 "random": false,
                 "entries": [
                     {
-                        "prefabId": 12,
+                        "prefabId": 82,
                         "weight": 1.0,
                         "material": "",
                         "materialGuid": "",
@@ -698,7 +698,18 @@
             },
             "mirror": {
                 "random": false,
-                "entries": []
+                "entries": [
+                    {
+                        "prefabId": 83,
+                        "weight": 1.0,
+                        "material": "",
+                        "materialGuid": "",
+                        "useOffset": false,
+                        "offsetY": 0.0,
+                        "tileFace": false,
+                        "tileId": 0
+                    }
+                ]
             }
         },
         {
@@ -1574,10 +1585,13 @@
                     "sets": []
                 },
                 {
-                    "type": 0,
+                    "type": 4,
                     "field": 0,
                     "scope": 0,
-                    "values": [],
+                    "values": [
+                        300005,
+                        300006
+                    ],
                     "sets": []
                 },
                 {
@@ -1799,10 +1813,13 @@
                     "sets": []
                 },
                 {
-                    "type": 0,
+                    "type": 4,
                     "field": 0,
                     "scope": 0,
-                    "values": [],
+                    "values": [
+                        300005,
+                        300006
+                    ],
                     "sets": []
                 },
                 {
@@ -2042,10 +2059,13 @@
                     "sets": []
                 },
                 {
-                    "type": 0,
+                    "type": 4,
                     "field": 0,
                     "scope": 0,
-                    "values": [],
+                    "values": [
+                        300006,
+                        300005
+                    ],
                     "sets": []
                 },
                 {

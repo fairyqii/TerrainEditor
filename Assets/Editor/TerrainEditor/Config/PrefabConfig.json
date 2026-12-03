@@ -890,6 +890,28 @@
                 "y": 0.0,
                 "z": 0.0
             }
+        },
+        {
+            "prefabId": 82,
+            "name": "SM_Terrain_Mountain_T_ICL",
+            "path": "Assets/GameResources/SceneArt/SceneModel/Terrain/Mountain/Prefab/SM_Terrain_Mountain_T_ICL.prefab",
+            "guid": "9e48e6402f4c7604db48070c89740b24",
+            "offset": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            }
+        },
+        {
+            "prefabId": 83,
+            "name": "SM_Terrain_Mountain_T_ICR",
+            "path": "Assets/GameResources/SceneArt/SceneModel/Terrain/Mountain/Prefab/SM_Terrain_Mountain_T_ICR.prefab",
+            "guid": "49f6cf15b1c7a65478d87b3a225f909d",
+            "offset": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            }
         }
     ]
 }

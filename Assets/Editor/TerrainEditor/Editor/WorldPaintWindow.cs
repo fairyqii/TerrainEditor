@@ -617,7 +617,7 @@ namespace TerrainEditor.EditorTools
                 if (blocked > 0)
                     SceneView.lastActiveSceneView?.ShowNotification(new GUIContent($"{blocked} 格不能铺地砖：地形没有勾选「地砖面」的输出（如水地形）或没有地形"));
                 else if (noHit > 0)
-                    SceneView.lastActiveSceneView?.ShowNotification(new GUIContent($"{noHit} 格没有绘制：拓扑规则没有命中，且没有变体"));
+                    Debug.Log($"[拓扑编辑器] 绘制 {asset.id} {asset.name}：{noHit} 格没有绘制，拓扑规则没有命中，且没有变体", map);
             }
 
             if (changed.Count > 0)
