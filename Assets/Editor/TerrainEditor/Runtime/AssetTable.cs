@@ -510,29 +510,63 @@ namespace TerrainEditor
             var set = new HashSet<Vector3Int>();
             foreach (var b in boxes)
             {
-                var min = b.center - b.size * 0.5f;
-                var max = b.center + b.size * 0.5f;
-                int x0 = Mathf.CeilToInt(min.x / cellSize - 0.5f + Tolerance), x1 = Mathf.FloorToInt(max.x / cellSize + 0.5f - Tolerance);
-                int z0 = Mathf.CeilToInt(min.z / cellSize - 0.5f + Tolerance), z1 = Mathf.FloorToInt(max.z / cellSize + 0.5f - Tolerance);
-                int y0 = Mathf.FloorToInt(min.y / layerHeight + Tolerance), y1 = Mathf.CeilToInt(max.y / layerHeight - Tolerance) - 1;
-                // 很小的 box 至少占据它中心所在的格子
-                var c = b.center;
-                if (x1 < x0) x0 = x1 = Mathf.RoundToInt(c.x / cellSize);
-                if (z1 < z0) z0 = z1 = Mathf.RoundToInt(c.z / cellSize);
-                if (y1 < y0) y0 = y1 = Mathf.FloorToInt(c.y / layerHeight);
-                // 物体放在所在层的地面上：埋在地面以下的部分（下沉的路面、半埋的石头、房屋地基）不占据下一层，
-                // 否则这类物体会被算到下一层，在本层删不掉，还会挡住下一层的摆放
-                if (y0 < 0) y0 = 0;
-                if (y1 < y0) y1 = y0;
-                for (int x = x0; x <= x1; x++)
-                for (int y = y0; y <= y1; y++)
-                for (int z = z0; z <= z1; z++)
+                GetBoxRange(b, cellSize, layerHeight, out var lo, out var hi);
+                for (int x = lo.x; x <= hi.x; x++)
+                for (int y = lo.y; y <= hi.y; y++)
+                for (int z = lo.z; z <= hi.z; z++)
                 {
                     var cell = anchor + Rotate(new Vector3Int(x, y, z), rot);
                     if (set.Add(cell)) result.Add(cell);
                 }
             }
             if (result.Count == 0) result.Add(anchor);
+        }
+
+        /// <summary>
+        /// 逐个 box 计算占据的格子范围（已按 rot 旋转、加上锚点），每个 box 一项（最小格, 最大格，两端都包含），
+        /// 用于把每个 box 单独显示出来。占据空间为空时只有锚点格。
+        /// </summary>
+        public static void GetBoxRanges(List<float> occupy, Vector3Int anchor, int rot, float cellSize, float layerHeight,
+            List<(Vector3Int min, Vector3Int max)> result)
+        {
+            result.Clear();
+            var boxes = Parse(occupy);
+            if (boxes.Count == 0)
+            {
+                result.Add((anchor, anchor));
+                return;
+            }
+            cellSize = Mathf.Max(0.01f, cellSize);
+            layerHeight = Mathf.Max(0.01f, layerHeight);
+            foreach (var b in boxes)
+            {
+                GetBoxRange(b, cellSize, layerHeight, out var lo, out var hi);
+                // 旋转 90° 的倍数后，对角两格仍是对角，重新取最小/最大即可
+                var a = anchor + Rotate(lo, rot);
+                var c = anchor + Rotate(hi, rot);
+                result.Add((Vector3Int.Min(a, c), Vector3Int.Max(a, c)));
+            }
+        }
+
+        /// <summary>一个 box 占据的格子范围（未旋转，相对锚点，两端都包含）</summary>
+        static void GetBoxRange(OccupyBox b, float cellSize, float layerHeight, out Vector3Int lo, out Vector3Int hi)
+        {
+            var min = b.center - b.size * 0.5f;
+            var max = b.center + b.size * 0.5f;
+            int x0 = Mathf.CeilToInt(min.x / cellSize - 0.5f + Tolerance), x1 = Mathf.FloorToInt(max.x / cellSize + 0.5f - Tolerance);
+            int z0 = Mathf.CeilToInt(min.z / cellSize - 0.5f + Tolerance), z1 = Mathf.FloorToInt(max.z / cellSize + 0.5f - Tolerance);
+            int y0 = Mathf.FloorToInt(min.y / layerHeight + Tolerance), y1 = Mathf.CeilToInt(max.y / layerHeight - Tolerance) - 1;
+            // 很小的 box 至少占据它中心所在的格子
+            var c = b.center;
+            if (x1 < x0) x0 = x1 = Mathf.RoundToInt(c.x / cellSize);
+            if (z1 < z0) z0 = z1 = Mathf.RoundToInt(c.z / cellSize);
+            if (y1 < y0) y0 = y1 = Mathf.FloorToInt(c.y / layerHeight);
+            // 物体放在所在层的地面上：埋在地面以下的部分（下沉的路面、半埋的石头、房屋地基）不占据下一层，
+            // 否则这类物体会被算到下一层，在本层删不掉，还会挡住下一层的摆放
+            if (y0 < 0) y0 = 0;
+            if (y1 < y0) y1 = y0;
+            lo = new Vector3Int(x0, y0, z0);
+            hi = new Vector3Int(x1, y1, z1);
         }
     }
 }

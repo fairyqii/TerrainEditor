@@ -27,13 +27,15 @@ namespace TerrainEditor.EditorTools
 
         class Index
         {
-            public readonly Dictionary<CellSlot, Group> groups = new Dictionary<CellSlot, Group>();
+            /// <summary>锚点格 + 槽位 + 资产ID → 实例组（同一格同槽位可以有多个占据不重叠的物体）</summary>
+            public readonly Dictionary<(CellSlot cellSlot, int assetId), Group> groups = new Dictionary<(CellSlot cellSlot, int assetId), Group>();
             /// <summary>有数据但没有生成任何实例的格子（无输出或Prefab缺失）</summary>
-            public readonly HashSet<CellSlot> missing = new HashSet<CellSlot>();
+            public readonly HashSet<(CellSlot cellSlot, int assetId)> missing = new HashSet<(CellSlot cellSlot, int assetId)>();
         }
 
         static readonly Dictionary<int, Index> s_Index = new Dictionary<int, Index>();
         static readonly List<TopoOutput> s_Outputs = new List<TopoOutput>();
+        static readonly List<PlacedObject> s_AnchorTmp = new List<PlacedObject>();
 
         /// <summary>隐藏高于该层的实例（int.MaxValue=不隐藏）</summary>
         public static int HideAboveLayer = int.MaxValue;
@@ -112,7 +114,7 @@ namespace TerrainEditor.EditorTools
                 if (root == null) continue;
                 foreach (var inst in root.GetComponentsInChildren<TopoInstance>(true))
                 {
-                    var k = new CellSlot(inst.cell, inst.slot);
+                    var k = (new CellSlot(inst.cell, inst.slot), inst.assetId);
                     if (!idx.groups.TryGetValue(k, out var g))
                     {
                         g = new Group { assetId = inst.assetId, rot = inst.rot, signature = inst.signature };
@@ -128,11 +130,11 @@ namespace TerrainEditor.EditorTools
             if (map != null) s_Index.Remove(map.GetInstanceID());
         }
 
-        public static IEnumerable<CellSlot> MissingCells(TopoWorldMap map) => GetIndex(map).missing;
+        public static IEnumerable<(CellSlot cellSlot, int assetId)> MissingCells(TopoWorldMap map) => GetIndex(map).missing;
 
-        public static List<GameObject> GetInstances(TopoWorldMap map, CellSlot key)
+        public static List<GameObject> GetInstances(TopoWorldMap map, CellSlot key, int assetId)
         {
-            return GetIndex(map).groups.TryGetValue(key, out var g) ? g.objects : null;
+            return GetIndex(map).groups.TryGetValue((key, assetId), out var g) ? g.objects : null;
         }
 
         // ================================================================== 刷新
@@ -146,10 +148,18 @@ namespace TerrainEditor.EditorTools
             EnsureRoots(map);
             var idx = GetIndex(map);
 
-            var targets = new HashSet<CellSlot>();
+            var targets = new HashSet<(CellSlot cellSlot, int assetId)>();
             foreach (var c in changedCells)
             {
-                for (int s = 0; s < TEDefine.SlotCount; s++) targets.Add(new CellSlot(c, s));
+                for (int s = 0; s < TEDefine.SlotCount; s++)
+                {
+                    // 锚点就在这一格的物体
+                    map.GetAnchors(c, s, s_AnchorTmp);
+                    foreach (var p in s_AnchorTmp) targets.Add(p.AnchorKey);
+                    // 占据这一格的物体：锚点可能在别处（如中空物体，锚点格本身不被占据）
+                    var owner = map.GetOwner(c, s);
+                    if (owner != null) targets.Add(owner.AnchorKey);
+                }
                 for (int dx = -1; dx <= 1; dx++)
                 for (int dy = -1; dy <= 1; dy++)
                 for (int dz = -1; dz <= 1; dz++)
@@ -157,10 +167,16 @@ namespace TerrainEditor.EditorTools
                     var n = c + new Vector3Int(dx, dy, dz);
                     for (int s = 0; s < TEDefine.SlotCount; s++)
                     {
-                        if (map.GetAnchor(n, s) != null) targets.Add(new CellSlot(n, s));
+                        map.GetAnchors(n, s, s_AnchorTmp);
+                        foreach (var p in s_AnchorTmp) targets.Add(p.AnchorKey);
                     }
                 }
             }
+
+            // 已有实例分布在变化格子上的，也一并刷新（数据里已经没有的物体在这里清掉）
+            var changedSet = new HashSet<Vector3Int>(changedCells);
+            foreach (var kv in idx.groups)
+                if (changedSet.Contains(kv.Key.cellSlot.cell)) targets.Add(kv.Key);
 
             foreach (var k in targets) RefreshOne(map, db, idx, k, false);
             MarkDirty(map);
@@ -199,17 +215,23 @@ namespace TerrainEditor.EditorTools
                 queued.Remove(c);
                 for (int s = 0; s < TEDefine.SlotCount; s++)
                 {
-                    var p = map.GetAnchor(c, s);
-                    if (p == null) continue;
-                    int id = TopologyResolver.PlaceableId(db, map, c, p.assetId);
-                    if (id == 0 || id == p.assetId) continue; // 不变
-                    var v = db.GetAsset(id);
-                    if (!tried.Add((c, v.id)) || !map.CanPlace(db, c, v, p.rot, null)) continue;
-                    int rot = p.rot, oldId = p.assetId;
-                    map.Remove(p, changedCells);
-                    map.Place(db, c, v, rot, false, changedCells);
-                    if (s == TerrainSlot) SyncTile(map, db, c, oldId, changedCells);
-                    EnqueueAround(c);
+                    // 同一格同槽位可能有多个物体（如棚子和它下面的箱子），逐个处理
+                    map.GetAnchors(c, s, s_AnchorTmp);
+                    if (s_AnchorTmp.Count == 0) continue;
+                    var anchors = new List<PlacedObject>(s_AnchorTmp);
+                    foreach (var p in anchors)
+                    {
+                        int id = TopologyResolver.PlaceableId(db, map, c, p.assetId);
+                        if (id == 0 || id == p.assetId) continue; // 不变
+                        var v = db.GetAsset(id);
+                        // 忽略被换掉的物体本身，其它物体（含同格的不同物体）不能重叠
+                        if (!tried.Add((c, v.id)) || !map.CanPlace(db, c, v, p.rot, null, p)) continue;
+                        int rot = p.rot, oldId = p.assetId;
+                        map.Remove(p, changedCells);
+                        map.Place(db, c, v, rot, false, changedCells);
+                        if (s == TerrainSlot) SyncTile(map, db, c, oldId, changedCells);
+                        EnqueueAround(c);
+                    }
                 }
             }
         }
@@ -259,8 +281,8 @@ namespace TerrainEditor.EditorTools
             }
             var idx = GetIndex(map);
 
-            var keys = new HashSet<CellSlot>();
-            foreach (var p in map.Objects) keys.Add(p.Key);
+            var keys = new HashSet<(CellSlot cellSlot, int assetId)>();
+            foreach (var p in map.Objects) keys.Add(p.AnchorKey);
             foreach (var k in idx.groups.Keys) keys.Add(k);
 
             bool changed = force || map.DataFixed;
@@ -296,12 +318,12 @@ namespace TerrainEditor.EditorTools
             var changed = new List<Vector3Int>();
             foreach (var kv in idx.groups)
             {
-                var p = map.GetAnchor(kv.Key.cell, kv.Key.slot);
-                if (p == null || p.assetId != kv.Value.assetId || p.rot != kv.Value.rot) changed.Add(kv.Key.cell);
+                var p = map.GetAnchor(kv.Key.cellSlot.cell, kv.Key.cellSlot.slot, kv.Key.assetId);
+                if (p == null || p.rot != kv.Value.rot) changed.Add(kv.Key.cellSlot.cell);
             }
             foreach (var p in map.Objects)
             {
-                if (!idx.groups.ContainsKey(p.Key)) changed.Add(p.Cell);
+                if (!idx.groups.ContainsKey(p.AnchorKey)) changed.Add(p.Cell);
             }
             if (changed.Count > 0) RefreshAround(map, changed);
         }
@@ -317,10 +339,11 @@ namespace TerrainEditor.EditorTools
             }
         }
 
-        /// <summary>刷新一个格子槽位的实例，返回场景是否有改动</summary>
-        static bool RefreshOne(TopoWorldMap map, TopoDatabase db, Index idx, CellSlot key, bool force)
+        /// <summary>刷新一个物体（锚点格 + 槽位 + 资产）的实例，返回场景是否有改动</summary>
+        static bool RefreshOne(TopoWorldMap map, TopoDatabase db, Index idx, (CellSlot cellSlot, int assetId) key, bool force)
         {
-            var p = map.GetAnchor(key.cell, key.slot);
+            var cell = key.cellSlot.cell;
+            var p = map.GetAnchor(cell, key.cellSlot.slot, key.assetId);
             idx.groups.TryGetValue(key, out var group);
 
             if (p == null)
@@ -331,9 +354,9 @@ namespace TerrainEditor.EditorTools
                 return true;
             }
 
-            TopologyResolver.Resolve(db, map, key.cell, p.assetId, p.rot, s_Outputs);
+            TopologyResolver.Resolve(db, map, cell, p.assetId, p.rot, s_Outputs);
             string sig = Signature(db, p, s_Outputs);
-            var parent = TEDefine.SlotInTerrainRoot(key.slot) ? map.terrainRoot : map.itemRoot;
+            var parent = TEDefine.SlotInTerrainRoot(key.cellSlot.slot) ? map.terrainRoot : map.itemRoot;
 
             if (!force && group != null && group.signature == sig && group.objects.TrueForAll(o => o != null))
             {
@@ -354,7 +377,7 @@ namespace TerrainEditor.EditorTools
             group = new Group { assetId = p.assetId, rot = p.rot, signature = sig };
             idx.groups[key] = group;
 
-            var basePos = map.CellToLocal(key.cell);
+            var basePos = map.CellToLocal(cell);
             foreach (var o in s_Outputs)
             {
                 var prefab = TEDB.LoadPrefab(o.prefabPath);
@@ -372,19 +395,19 @@ namespace TerrainEditor.EditorTools
                 t.localPosition = basePos + o.localPos + pivotFix;
                 t.localRotation = rot * prefab.transform.localRotation;
                 t.localScale = scale;
-                go.name = $"{prefab.name}_{key.cell.x}_{key.cell.y}_{key.cell.z}";
+                go.name = $"{prefab.name}_{cell.x}_{cell.y}_{cell.z}";
                 ApplyMaterials(go, o);
 
                 var inst = go.AddComponent<TopoInstance>();
-                inst.cell = key.cell;
-                inst.slot = key.slot;
+                inst.cell = cell;
+                inst.slot = key.cellSlot.slot;
                 inst.assetId = p.assetId;
                 inst.rot = p.rot;
                 inst.prefabId = o.prefabId;
                 inst.signature = sig;
                 group.objects.Add(go);
 
-                if (key.cell.y > HideAboveLayer) SceneVisibilityManager.instance.Hide(go, true);
+                if (cell.y > HideAboveLayer) SceneVisibilityManager.instance.Hide(go, true);
             }
 
             if (group.objects.Count == 0) idx.missing.Add(key);
@@ -425,7 +448,7 @@ namespace TerrainEditor.EditorTools
             return sb.ToString();
         }
 
-        static void DestroyGroup(Index idx, CellSlot key, Group g)
+        static void DestroyGroup(Index idx, (CellSlot cellSlot, int assetId) key, Group g)
         {
             foreach (var go in g.objects)
                 if (go != null) Object.DestroyImmediate(go);
@@ -464,7 +487,7 @@ namespace TerrainEditor.EditorTools
             var show = new List<GameObject>();
             foreach (var kv in idx.groups)
             {
-                var list = kv.Key.cell.y > HideAboveLayer ? hide : show;
+                var list = kv.Key.cellSlot.cell.y > HideAboveLayer ? hide : show;
                 foreach (var go in kv.Value.objects)
                     if (go != null) list.Add(go);
             }

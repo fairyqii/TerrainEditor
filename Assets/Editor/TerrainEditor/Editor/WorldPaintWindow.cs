@@ -44,8 +44,8 @@ namespace TerrainEditor.EditorTools
         int m_UndoGroup;
         string m_HoverInfo = "";
 
-        static readonly List<Vector3Int> s_Cells = new List<Vector3Int>();
         static readonly List<Vector3Int> s_FillCells = new List<Vector3Int>();
+        static readonly List<(Vector3Int min, Vector3Int max)> s_BoxRanges = new List<(Vector3Int min, Vector3Int max)>();
         static readonly List<PlacedObject> s_Conflicts = new List<PlacedObject>();
         static readonly List<Vector3> s_GridLines = new List<Vector3>(1024);
         static GUIStyle s_ValueBox;
@@ -427,16 +427,30 @@ namespace TerrainEditor.EditorTools
             if (e.control || e.command || e.alt) return false;
             switch (e.keyCode)
             {
-                case KeyCode.Alpha1: m_Tool = PaintTool.Brush; break;
-                case KeyCode.Alpha2: m_Tool = PaintTool.Box; break;
-                case KeyCode.Alpha3: m_Tool = PaintTool.Erase; break;
+                // 1/2：切换下 / 上一层（PageUp/PageDown 作为备用）
+                case KeyCode.Alpha1:
+                case KeyCode.PageDown:
+                    SetLayer(m_Layer - 1);
+                    break;
+                case KeyCode.Alpha2:
+                case KeyCode.PageUp:
+                    SetLayer(m_Layer + 1);
+                    break;
+                // 3/4：旋转 -90° / +90°
+                case KeyCode.Alpha3:
+                    SetRot(m_Rot - 1);
+                    break;
+                case KeyCode.Alpha4:
+                    SetRot(m_Rot + 1);
+                    break;
+                // 5/6：画笔 / 框选（删除用窗口上的工具按钮或 Shift+左键）
+                case KeyCode.Alpha5: m_Tool = PaintTool.Brush; break;
+                case KeyCode.Alpha6: m_Tool = PaintTool.Box; break;
                 // 绘制编辑器窗口获得焦点时的 R（Scene 视图中由上面的快捷键处理）
                 case KeyCode.R:
                     if (!m_Painting) return false;
                     SetRot(m_Rot + (e.shift ? -1 : 1));
                     break;
-                case KeyCode.PageUp: SetLayer(m_Layer + 1); break;
-                case KeyCode.PageDown: SetLayer(m_Layer - 1); break;
                 case KeyCode.Escape:
                     if (!m_Painting) return false;
                     SetPainting(false);
@@ -808,10 +822,13 @@ namespace TerrainEditor.EditorTools
                 }
             }
 
-            // 占据空间：把占据的格子合并成一个整体框（一个格子按 m×n 拉伸），冲突时变红
+            // 占据空间：每个 box 单独画一个框（一个 box 按它占据的 m×n×层 拉伸），冲突时变红
             if (asset != null && !erase && !m_Dragging)
             {
-                bool ok = map == null || map.CanPlace(db, m_HoverCell, asset, m_Rot, s_Conflicts);
+                // 这一格已经就是这个物体（同资产、同朝向）：重复绘制不算阻挡
+                PlacedObject same = map != null && asset != null ? map.GetAnchor(m_HoverCell, asset.Slot, asset.id) : null;
+                if (same != null && same.rot != m_Rot) same = null;
+                bool ok = map == null || map.CanPlace(db, m_HoverCell, asset, m_Rot, s_Conflicts, same);
                 if (ok && map != null)
                 {
                     map.EnsureCache(db);
@@ -819,9 +836,9 @@ namespace TerrainEditor.EditorTools
                     ok = (!asset.IsTile || TopologyResolver.CanLayTile(db, map, m_HoverCell)) &&
                          TopologyResolver.PlaceableId(db, map, m_HoverCell, asset.id) != 0;
                 }
-                OccupyUtil.GetCells(asset.occupy, m_HoverCell, m_Rot, cs, lh, s_Cells);
+                OccupyUtil.GetBoxRanges(asset.occupy, m_HoverCell, m_Rot, cs, lh, s_BoxRanges);
                 var occCol = ok ? new Color(0.4f, 1f, 0.4f, 0.9f) : new Color(1f, 0.25f, 0.25f, 1f);
-                DrawCellsBox(s_Cells, CellPos, cs, lh, occCol, true);
+                foreach (var (bmin, bmax) in s_BoxRanges) DrawCellRange(bmin, bmax, CellPos, cs, lh, occCol, true);
                 // 补全下层：淡色线框标出下方将被画成这个地形的整列格子
                 if (FillBelowActive(asset))
                 {
@@ -857,6 +874,12 @@ namespace TerrainEditor.EditorTools
                 min = Vector3Int.Min(min, c);
                 max = Vector3Int.Max(max, c);
             }
+            DrawCellRange(min, max, cellPos, cs, lh, col, filled);
+        }
+
+        /// <summary>画格子范围 [min, max]（两端都包含）的立体线框，filled=true 时在底面加半透明填充</summary>
+        static void DrawCellRange(Vector3Int min, Vector3Int max, System.Func<Vector3Int, Vector3> cellPos, float cs, float lh, Color col, bool filled)
+        {
             var p0 = cellPos(min);
             var p1 = cellPos(max);
             const float inset = 0.02f;
@@ -888,7 +911,7 @@ namespace TerrainEditor.EditorTools
                            (a != null && a.ValidType1 ? $"   删除对象：{TEDefine.Type1Name(a.type1)}" : "") +
                            (FillBelowActive(a) ? "   补全下层" : "");
             string line2 = m_HasHover ? $"格子 ({m_HoverCell.x}, 层{m_HoverCell.y}, {m_HoverCell.z})" : "";
-            string hint = "左键绘制 · Shift+左键删除同类型 · Ctrl+滚轮换层 · R/Shift+滚轮旋转 · Esc退出";
+            string hint = "左键绘制 · Shift+左键删除同类型 · 1/2 换层 · 3/4 旋转 · 5 画笔 · 6 框选 · Ctrl+滚轮换层 · Esc退出";
             var style = new GUIStyle(EditorStyles.helpBox) { richText = true, fontSize = 11 };
             string text = line1 + (line2.Length > 0 ? "\n" + line2 : "") + (m_HoverInfo.Length > 0 ? "\n" + m_HoverInfo : "") + "\n" + TEGUI.Colored(hint, Color.gray);
             var content = new GUIContent(text);

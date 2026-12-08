@@ -20,6 +20,8 @@ namespace TerrainEditor
 
         public Vector3Int Cell => new Vector3Int(x, layer, z);
         public CellSlot Key => new CellSlot(Cell, slot);
+        /// <summary>锚点 + 资产ID：同一格同一槽位允许放下多个占据范围不重叠的物体（如棚子下面放箱子）</summary>
+        public (CellSlot cellSlot, int assetId) AnchorKey => (new CellSlot(Cell, slot), assetId);
 
         public PlacedObject Clone() => (PlacedObject)MemberwiseClone();
     }
@@ -42,13 +44,15 @@ namespace TerrainEditor
 
         [SerializeField] List<PlacedObject> objects = new List<PlacedObject>();
 
-        [NonSerialized] Dictionary<CellSlot, PlacedObject> m_Anchors;
+        /// <summary>锚点格 + 槽位 → 锚定在这一格的物体（同一格可以有多个，只要占据不重叠）</summary>
+        [NonSerialized] Dictionary<CellSlot, List<PlacedObject>> m_Anchors;
         [NonSerialized] Dictionary<CellSlot, PlacedObject> m_Occupy;
         [NonSerialized] Dictionary<PlacedObject, List<Vector3Int>> m_OccCells;
         [NonSerialized] bool m_CacheValid;
         [NonSerialized] TopoDatabase m_CacheDb;
 
         static readonly List<Vector3Int> s_Cells = new List<Vector3Int>();
+        static readonly List<PlacedObject> s_AnchorTmp = new List<PlacedObject>();
 
         public IReadOnlyList<PlacedObject> Objects => objects;
 
@@ -76,7 +80,7 @@ namespace TerrainEditor
         {
             if (m_CacheValid && m_CacheDb == db && m_Anchors != null) return;
             m_CacheDb = db;
-            m_Anchors = new Dictionary<CellSlot, PlacedObject>();
+            m_Anchors = new Dictionary<CellSlot, List<PlacedObject>>();
             m_Occupy = new Dictionary<CellSlot, PlacedObject>();
             m_OccCells = new Dictionary<PlacedObject, List<Vector3Int>>();
 
@@ -91,9 +95,15 @@ namespace TerrainEditor
                     p.slot = a.Slot;
                     DataFixed = true;
                 }
-                // 去掉重复锚点（异常数据保护）
-                if (m_Anchors.ContainsKey(p.Key)) { objects.RemoveAt(i); DataFixed = true; continue; }
-                m_Anchors.Add(p.Key, p);
+                // 同一格同一槽位可以放下多个不同的物体（占据不重叠）；只去掉锚点、资产都相同的重复数据
+                bool hasList = m_Anchors.TryGetValue(p.Key, out var same);
+                if (hasList && same.Exists(o => o.assetId == p.assetId)) { objects.RemoveAt(i); DataFixed = true; continue; }
+                if (!hasList)
+                {
+                    same = new List<PlacedObject>();
+                    m_Anchors.Add(p.Key, same);
+                }
+                same.Add(p);
             }
             foreach (var p in objects) AddOccupy(db, p);
             m_CacheValid = true;
@@ -139,10 +149,53 @@ namespace TerrainEditor
             return m_Occupy.TryGetValue(new CellSlot(cell, slot), out var p) ? p : null;
         }
 
+        /// <summary>锚定在这一格这一槽位的第一个物体</summary>
         public PlacedObject GetAnchor(Vector3Int cell, int slot)
         {
-            if (m_Anchors == null) return null;
-            return m_Anchors.TryGetValue(new CellSlot(cell, slot), out var p) ? p : null;
+            if (m_Anchors == null || !m_Anchors.TryGetValue(new CellSlot(cell, slot), out var list) || list.Count == 0) return null;
+            return list[0];
+        }
+
+        /// <summary>锚定在这一格这一槽位的指定资产</summary>
+        public PlacedObject GetAnchor(Vector3Int cell, int slot, int assetId)
+        {
+            if (m_Anchors == null || !m_Anchors.TryGetValue(new CellSlot(cell, slot), out var list)) return null;
+            for (int i = 0; i < list.Count; i++)
+                if (list[i].assetId == assetId) return list[i];
+            return null;
+        }
+
+        /// <summary>锚定在这一格这一槽位的所有物体</summary>
+        public void GetAnchors(Vector3Int cell, int slot, List<PlacedObject> result)
+        {
+            result.Clear();
+            if (m_Anchors != null && m_Anchors.TryGetValue(new CellSlot(cell, slot), out var list)) result.AddRange(list);
+        }
+
+        /// <summary>锚定在这一格（所有槽位）的所有物体</summary>
+        public void GetAnchors(Vector3Int cell, List<PlacedObject> result)
+        {
+            result.Clear();
+            if (m_Anchors == null) return;
+            for (int s = 0; s < TEDefine.SlotCount; s++)
+                if (m_Anchors.TryGetValue(new CellSlot(cell, s), out var list)) result.AddRange(list);
+        }
+
+        void AddAnchor(PlacedObject p)
+        {
+            if (!m_Anchors.TryGetValue(p.Key, out var list))
+            {
+                list = new List<PlacedObject>();
+                m_Anchors.Add(p.Key, list);
+            }
+            list.Add(p);
+        }
+
+        void RemoveAnchor(PlacedObject p)
+        {
+            if (m_Anchors == null || !m_Anchors.TryGetValue(p.Key, out var list)) return;
+            list.Remove(p);
+            if (list.Count == 0) m_Anchors.Remove(p.Key);
         }
 
         public List<Vector3Int> GetOccupiedCells(PlacedObject p)
@@ -150,19 +203,33 @@ namespace TerrainEditor
             return m_OccCells != null && m_OccCells.TryGetValue(p, out var c) ? c : null;
         }
 
-        /// <summary>检查放置冲突（同槽位被其它物体占据）</summary>
-        public bool CanPlace(TopoDatabase db, Vector3Int cell, AssetRow asset, int rot, List<PlacedObject> conflicts)
+        static readonly int TerrainSlot = TEDefine.SlotOfType1((int)ObjectType1.Terrain);
+
+        /// <summary>
+        /// 地形保留替换：在同一格画另一种地形时，直接替换掉锚点在这一格的地形（含「补全下层」换掉下方的地形）。
+        /// 其它槽位（地砖/地毯/家具）没有替换，占据范围重叠就阻挡
+        /// </summary>
+        public static bool ReplacesSameAnchor(int slot) => slot == TerrainSlot;
+
+        /// <summary>
+        /// 检查放置阻挡：同槽位、占据范围重叠的物体都算阻挡。
+        /// 例外：地形槽位中锚点就在这一格的地形会被替换，不算阻挡。
+        /// ignore：忽略这个物体（变体替换时忽略被替换的物体本身）。
+        /// </summary>
+        public bool CanPlace(TopoDatabase db, Vector3Int cell, AssetRow asset, int rot, List<PlacedObject> conflicts,
+            PlacedObject ignore = null)
         {
             EnsureCache(db);
             conflicts?.Clear();
             int slot = asset.Slot;
+            bool replace = ReplacesSameAnchor(slot);
             OccupyUtil.GetCells(asset.occupy, cell, rot, cellSize, layerHeight, s_Cells);
             bool ok = true;
             foreach (var c in s_Cells)
             {
                 if (!m_Occupy.TryGetValue(new CellSlot(c, slot), out var owner)) continue;
-                // 同锚点同槽位视为替换
-                if (owner.Cell == cell) continue;
+                if (owner == ignore) continue;
+                if (replace && owner.Cell == cell) continue;
                 ok = false;
                 if (conflicts != null && !conflicts.Contains(owner)) conflicts.Add(owner);
             }
@@ -180,20 +247,30 @@ namespace TerrainEditor
         {
             EnsureCache(db);
             int slot = asset.Slot;
-            var existing = GetAnchor(cell, slot);
-            if (existing != null && existing.assetId == asset.id && existing.rot == (rot & 3)) return existing;
+            rot &= 3;
+            var existing = GetAnchor(cell, slot, asset.id);
+            // 已经是这个物体（同资产、同朝向）：什么也不做
+            if (existing != null && existing.rot == rot) return existing;
 
+            // 占据范围有重叠就阻挡（地形除外，见 ReplacesSameAnchor）。
+            // forceReplace 只给内部的自动同步（地砖等）用
             var conflicts = new List<PlacedObject>();
             if (!CanPlace(db, cell, asset, rot, conflicts))
             {
                 if (!forceReplace) return null;
-                foreach (var c in conflicts) Remove(c, changedCells);
+                foreach (var o in conflicts) Remove(o, changedCells);
             }
-            if (existing != null) Remove(existing, changedCells);
+            if (ReplacesSameAnchor(slot))
+            {
+                // 地形：替换掉锚点在这一格的地形
+                GetAnchors(cell, slot, s_AnchorTmp);
+                foreach (var o in s_AnchorTmp) Remove(o, changedCells);
+            }
+            else if (existing != null) Remove(existing, changedCells);
 
-            var p = new PlacedObject { x = cell.x, layer = cell.y, z = cell.z, assetId = asset.id, slot = slot, rot = rot & 3 };
+            var p = new PlacedObject { x = cell.x, layer = cell.y, z = cell.z, assetId = asset.id, slot = slot, rot = rot };
             objects.Add(p);
-            m_Anchors[p.Key] = p;
+            AddAnchor(p);
             AddOccupy(db, p);
             if (changedCells != null) changedCells.AddRange(m_OccCells[p]);
             return p;
@@ -204,9 +281,10 @@ namespace TerrainEditor
             if (p == null) return false;
             if (m_OccCells != null && m_OccCells.TryGetValue(p, out var cells) && changedCells != null)
                 changedCells.AddRange(cells);
-            else changedCells?.Add(p.Cell);
+            // 锚点格也要刷新：中空物体的锚点可能不在自己的占据范围内，不刷新的话实例会留在场景里
+            changedCells?.Add(p.Cell);
             RemoveOccupy(p);
-            m_Anchors?.Remove(p.Key);
+            RemoveAnchor(p);
             return objects.Remove(p);
         }
 
